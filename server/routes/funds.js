@@ -1,0 +1,263 @@
+const express = require('express');
+const router = express.Router();
+const Fund = require('../models/Fund');
+
+// @desc    Get all funds
+// @route   GET /api/funds
+// @access  Public
+router.get('/', async (req, res) => {
+    try {
+        const funds = await Fund.find({});
+        res.json(funds);
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error' });
+    }
+});
+
+// @desc    Get single fund by ID
+// @route   GET /api/funds/:id
+// @access  Public
+router.get('/:id', async (req, res) => {
+    try {
+        const fund = await Fund.findById(req.params.id);
+        if (fund) {
+            res.json(fund);
+        } else {
+            res.status(404).json({ message: 'Fund not found' });
+        }
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error' });
+    }
+});
+
+// @desc    Seed database with sample data
+// @route   POST /api/funds/seed
+// @access  Public (for demo purpose)
+router.post('/seed', async (req, res) => {
+    try {
+        await Fund.deleteMany({});
+
+        const seedData = [
+            {
+                name: "SBI Multi Allocation Fund",
+                fund_manager: "R. Srinivasan",
+                description: "This fund follows a flexible investment strategy by allocating assets across Equity, Debt, and Gold to provide long-term capital appreciation.",
+                aum: 14500, // Crores
+                nav: 124.5,
+                risk_category: "Very High",
+                expense_ratio: 1.65,
+                pe_ratio: 24.5,
+                sharpe_ratio: 0.85,
+                asset_allocation: [
+                    { category: "Equity", percentage: 55, color: "#10b981" },
+                    { category: "Debt", percentage: 25, color: "#3b82f6" },
+                    { category: "Gold", percentage: 20, color: "#eab308" }
+                ],
+                top_holdings: [
+                    { name: "Reliance Industries", ticker: "RELIANCE", sector: "Energy", allocation_percentage: 5.5, returns_1y: 12.4, risk_level: "High" },
+                    { name: "HDFC Bank", ticker: "HDFCBANK", sector: "Banking", allocation_percentage: 4.8, returns_1y: 8.2, risk_level: "Moderate" },
+                    { name: "Gold ETF", ticker: "GOLDETF", sector: "Commodities", allocation_percentage: 18.0, returns_1y: 15.6, risk_level: "Low" }
+                ],
+                historical_nav: [
+                    { date: new Date("2023-01-01"), value: 100 },
+                    { date: new Date("2023-06-01"), value: 110 },
+                    { date: new Date("2023-12-01"), value: 124.5 }
+                ]
+            },
+            {
+                name: "Axis Triple Advantage Fund",
+                fund_manager: "Shreyash Devalkar",
+                description: "A hybrid scheme that invests in equity, debt, and gold, providing diversification and potentially lower volatility.",
+                aum: 8200,
+                nav: 85.2,
+                risk_category: "High",
+                expense_ratio: 1.80,
+                pe_ratio: 28.1,
+                sharpe_ratio: 0.72,
+                asset_allocation: [
+                    { category: "Equity", percentage: 65, color: "#10b981" },
+                    { category: "Debt", percentage: 20, color: "#3b82f6" },
+                    { category: "Gold", percentage: 15, color: "#eab308" }
+                ],
+                top_holdings: [
+                    { name: "Infosys", ticker: "INFY", sector: "Technology", allocation_percentage: 6.2, returns_1y: 9.5, risk_level: "High" },
+                    { name: "ICICI Bank", ticker: "ICICIBANK", sector: "Banking", allocation_percentage: 5.0, returns_1y: 14.2, risk_level: "Moderate" },
+                    { name: "GOI Bond 2030", ticker: "GOI2030", sector: "Government", allocation_percentage: 12.0, returns_1y: 7.1, risk_level: "Low" }
+                ],
+                historical_nav: [
+                    { date: new Date("2023-01-01"), value: 70 },
+                    { date: new Date("2023-06-01"), value: 78 },
+                    { date: new Date("2023-12-01"), value: 85.2 }
+                ]
+            },
+            {
+                name: "ICICI Prudential Multi-Asset Fund",
+                fund_manager: "Sankaran Naren",
+                description: "Invests in Equity, Debt, Commodities, REITs, etc. based on market valuations.",
+                aum: 22000,
+                nav: 540.8,
+                risk_category: "Very High",
+                expense_ratio: 1.55,
+                pe_ratio: 18.4,
+                sharpe_ratio: 1.10,
+                asset_allocation: [
+                    { category: "Equity", percentage: 70, color: "#10b981" },
+                    { category: "Debt", percentage: 15, color: "#3b82f6" },
+                    { category: "Commodities", percentage: 10, color: "#eab308" },
+                    { category: "REITs", percentage: 5, color: "#ec4899" }
+                ],
+                top_holdings: [
+                    { name: "NTPC", ticker: "NTPC", sector: "Utilities", allocation_percentage: 4.8, returns_1y: 22.4, risk_level: "Moderate" },
+                    { name: "Bharti Airtel", ticker: "BHARTIARTL", sector: "Telecom", allocation_percentage: 4.1, returns_1y: 19.8, risk_level: "High" },
+                    { name: "Silver ETF", ticker: "SILVERETF", sector: "Commodities", allocation_percentage: 8.0, returns_1y: 12.2, risk_level: "High" }
+                ],
+                historical_nav: [
+                    { date: new Date("2023-01-01"), value: 450 },
+                    { date: new Date("2023-06-01"), value: 490 },
+                    { date: new Date("2023-12-01"), value: 540.8 }
+                ]
+            },
+            {
+                name: "HDFC Multi-Asset Fund",
+                fund_manager: "Anil Bamboli",
+                description: "Aims to generate returns by investing in a diversified portfolio of Equity, Debt, and Gold related instruments.",
+                aum: 18500,
+                nav: 65.4,
+                risk_category: "Very High",
+                expense_ratio: 1.70,
+                pe_ratio: 22.1,
+                sharpe_ratio: 0.95,
+                asset_allocation: [
+                    { category: "Equity", percentage: 65, color: "#10b981" },
+                    { category: "Debt", percentage: 25, color: "#3b82f6" },
+                    { category: "Gold", percentage: 10, color: "#eab308" }
+                ],
+                top_holdings: [
+                    { name: "HDFC Bank", ticker: "HDFCBANK", sector: "Banking", allocation_percentage: 7.2, returns_1y: 8.2, risk_level: "Moderate" },
+                    { name: "Reliance Industries", ticker: "RELIANCE", sector: "Energy", allocation_percentage: 5.1, returns_1y: 12.4, risk_level: "High" },
+                    { name: "Sovereign Gold Bond", ticker: "SGB", sector: "Commodities", allocation_percentage: 9.5, returns_1y: 11.0, risk_level: "Low" }
+                ],
+                historical_nav: [
+                    { date: new Date("2023-01-01"), value: 52 },
+                    { date: new Date("2023-06-01"), value: 58 },
+                    { date: new Date("2023-12-01"), value: 65.4 }
+                ]
+            },
+            {
+                name: "Quant Multi Asset Fund",
+                fund_manager: "Sandeep Tandon",
+                description: "Dynamically managed fund with an agile allocation strategy across asset classes.",
+                aum: 5600,
+                nav: 112.3,
+                risk_category: "Very High",
+                expense_ratio: 1.95,
+                pe_ratio: 26.8,
+                sharpe_ratio: 1.25,
+                asset_allocation: [
+                    { category: "Equity", percentage: 75, color: "#10b981" },
+                    { category: "Debt", percentage: 10, color: "#3b82f6" },
+                    { category: "Gold", percentage: 10, color: "#eab308" },
+                    { category: "Cash", percentage: 5, color: "#9ca3af" }
+                ],
+                top_holdings: [
+                    { name: "Adani Power", ticker: "ADANIPOWER", sector: "Utilities", allocation_percentage: 8.5, returns_1y: 45.2, risk_level: "Very High" },
+                    { name: "Jio Financial", ticker: "JIOFIN", sector: "Financials", allocation_percentage: 6.2, returns_1y: 18.5, risk_level: "High" },
+                    { name: "Gold BeES", ticker: "GOLDBEES", sector: "Commodities", allocation_percentage: 9.8, returns_1y: 14.5, risk_level: "Low" }
+                ],
+                historical_nav: [
+                    { date: new Date("2023-01-01"), value: 85 },
+                    { date: new Date("2023-06-01"), value: 98 },
+                    { date: new Date("2023-12-01"), value: 112.3 }
+                ]
+            },
+            {
+                name: "Nippon India Multi Asset Fund",
+                fund_manager: "Ashutosh Bhargava",
+                description: "Seeks to provide long term wealth creation by investing in Equity, Debt, Gold and Commodities.",
+                aum: 9800,
+                nav: 19.8,
+                risk_category: "High",
+                expense_ratio: 1.45,
+                pe_ratio: 21.0,
+                sharpe_ratio: 0.88,
+                asset_allocation: [
+                    { category: "Equity", percentage: 50, color: "#10b981" },
+                    { category: "Debt", percentage: 20, color: "#3b82f6" },
+                    { category: "Gold", percentage: 20, color: "#eab308" },
+                    { category: "Intl Equity", percentage: 10, color: "#a855f7" }
+                ],
+                top_holdings: [
+                    { name: "L&T", ticker: "LT", sector: "Construction", allocation_percentage: 4.5, returns_1y: 28.4, risk_level: "High" },
+                    { name: "Axis Bank", ticker: "AXISBANK", sector: "Banking", allocation_percentage: 3.8, returns_1y: 11.2, risk_level: "Moderate" },
+                    { name: "Silver ETF", ticker: "SILVERETF", sector: "Commodities", allocation_percentage: 15.0, returns_1y: 12.2, risk_level: "High" }
+                ],
+                historical_nav: [
+                    { date: new Date("2023-01-01"), value: 15 },
+                    { date: new Date("2023-06-01"), value: 17.2 },
+                    { date: new Date("2023-12-01"), value: 19.8 }
+                ]
+            },
+            {
+                name: "Tata Multi Asset Opportunities Fund",
+                fund_manager: "Rahul Singh",
+                description: "Invests in Equity, Debt and Exchange Traded Commodity Derivatives to generate income and capital appreciation.",
+                aum: 6200,
+                nav: 35.6,
+                risk_category: "Very High",
+                expense_ratio: 1.60,
+                pe_ratio: 23.4,
+                sharpe_ratio: 0.82,
+                asset_allocation: [
+                    { category: "Equity", percentage: 65, color: "#10b981" },
+                    { category: "Debt", percentage: 15, color: "#3b82f6" },
+                    { category: "Commodities", percentage: 20, color: "#eab308" }
+                ],
+                top_holdings: [
+                    { name: "Tata Motors", ticker: "TATAMOTORS", sector: "Auto", allocation_percentage: 5.2, returns_1y: 35.6, risk_level: "High" },
+                    { name: "TCS", ticker: "TCS", sector: "Technology", allocation_percentage: 4.8, returns_1y: 15.2, risk_level: "Moderate" },
+                    { name: "MCX Gold", ticker: "MCXGOLD", sector: "Commodities", allocation_percentage: 18.5, returns_1y: 13.5, risk_level: "Low" }
+                ],
+                historical_nav: [
+                    { date: new Date("2023-01-01"), value: 28 },
+                    { date: new Date("2023-06-01"), value: 31.5 },
+                    { date: new Date("2023-12-01"), value: 35.6 }
+                ]
+            },
+            {
+                name: "Kotak Multi Asset Allocator Fund",
+                fund_manager: "Devender Singhal",
+                description: "Primary investment in Equity & Debt mutual fund schemes and ETFs.",
+                aum: 11500,
+                nav: 42.1,
+                risk_category: "High",
+                expense_ratio: 0.65, // Low because it's FoF structure often has separate base expenses
+                pe_ratio: 20.5,
+                sharpe_ratio: 0.78,
+                asset_allocation: [
+                    { category: "Equity", percentage: 40, color: "#10b981" },
+                    { category: "Debt", percentage: 40, color: "#3b82f6" },
+                    { category: "Gold", percentage: 15, color: "#eab308" },
+                    { category: "REITs", percentage: 5, color: "#ec4899" }
+                ],
+                top_holdings: [
+                    { name: "Kotak Flexicap Fund", ticker: "MFUNIT", sector: "Mutual Fund", allocation_percentage: 20.0, returns_1y: 16.5, risk_level: "High" },
+                    { name: "Kotak Bond Fund", ticker: "MFUNIT", sector: "Mutual Fund", allocation_percentage: 25.0, returns_1y: 6.8, risk_level: "Low" },
+                    { name: "Kotak Gold ETF", ticker: "ETF", sector: "Commodities", allocation_percentage: 14.5, returns_1y: 15.1, risk_level: "Low" }
+                ],
+                historical_nav: [
+                    { date: new Date("2023-01-01"), value: 36 },
+                    { date: new Date("2023-06-01"), value: 39 },
+                    { date: new Date("2023-12-01"), value: 42.1 }
+                ]
+            }
+        ];
+
+        await Fund.insertMany(seedData);
+        res.json({ message: 'Funds seeded successfully' });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Seed failed', error: error.message });
+    }
+});
+
+module.exports = router;
