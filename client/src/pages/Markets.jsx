@@ -140,7 +140,7 @@ const Markets = () => {
     const fetchStocks = useCallback(async (silent = false) => {
         if (!silent) setLoading(true);
         try {
-            const res = await api.get('/api/stocks?type=${activeTab}');
+            const res = await api.get(`/api/stocks?type=${activeTab}`);
             const data = res.data;
 
             setStocks(prev => {
