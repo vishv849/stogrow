@@ -2,15 +2,40 @@ const express = require('express');
 const router = express.Router();
 const Fund = require('../models/Fund');
 
+// ─── In-memory fund data (fallback when MongoDB is unavailable) ───
+const SEED_FUNDS = [
+    { _id: 'fund-sbi', name: "SBI Multi Allocation Fund", fund_manager: "R. Srinivasan", description: "Flexible investment strategy allocating assets across Equity, Debt, and Gold.", aum: 14500, nav: 124.5, risk_category: "Very High", expense_ratio: 1.65, pe_ratio: 24.5, sharpe_ratio: 0.85, asset_allocation: [{ category: "Equity", percentage: 55, color: "#10b981" }, { category: "Debt", percentage: 25, color: "#3b82f6" }, { category: "Gold", percentage: 20, color: "#eab308" }], top_holdings: [{ name: "Reliance Industries", ticker: "RELIANCE", sector: "Energy", allocation_percentage: 5.5, returns_1y: 12.4, risk_level: "High" }, { name: "HDFC Bank", ticker: "HDFCBANK", sector: "Banking", allocation_percentage: 4.8, returns_1y: 8.2, risk_level: "Moderate" }], historical_nav: [{ date: "2023-01-01", value: 100 }, { date: "2023-06-01", value: 110 }, { date: "2023-12-01", value: 124.5 }] },
+    { _id: 'fund-axis', name: "Axis Triple Advantage Fund", fund_manager: "Shreyash Devalkar", description: "Hybrid scheme investing in equity, debt, and gold for diversification.", aum: 8200, nav: 85.2, risk_category: "High", expense_ratio: 1.80, pe_ratio: 28.1, sharpe_ratio: 0.72, asset_allocation: [{ category: "Equity", percentage: 65, color: "#10b981" }, { category: "Debt", percentage: 20, color: "#3b82f6" }, { category: "Gold", percentage: 15, color: "#eab308" }], top_holdings: [{ name: "Infosys", ticker: "INFY", sector: "Technology", allocation_percentage: 6.2, returns_1y: 9.5, risk_level: "High" }], historical_nav: [{ date: "2023-01-01", value: 70 }, { date: "2023-06-01", value: 78 }, { date: "2023-12-01", value: 85.2 }] },
+    { _id: 'fund-icici', name: "ICICI Prudential Multi-Asset Fund", fund_manager: "Sankaran Naren", description: "Invests in Equity, Debt, Commodities, REITs based on market valuations.", aum: 22000, nav: 540.8, risk_category: "Very High", expense_ratio: 1.55, pe_ratio: 18.4, sharpe_ratio: 1.10, asset_allocation: [{ category: "Equity", percentage: 70, color: "#10b981" }, { category: "Debt", percentage: 15, color: "#3b82f6" }, { category: "Commodities", percentage: 10, color: "#eab308" }, { category: "REITs", percentage: 5, color: "#ec4899" }], top_holdings: [{ name: "NTPC", ticker: "NTPC", sector: "Utilities", allocation_percentage: 4.8, returns_1y: 22.4, risk_level: "Moderate" }], historical_nav: [{ date: "2023-01-01", value: 450 }, { date: "2023-06-01", value: 490 }, { date: "2023-12-01", value: 540.8 }] },
+    { _id: 'fund-hdfc', name: "HDFC Multi-Asset Fund", fund_manager: "Anil Bamboli", description: "Diversified portfolio of Equity, Debt, and Gold instruments.", aum: 18500, nav: 65.4, risk_category: "Very High", expense_ratio: 1.70, pe_ratio: 22.1, sharpe_ratio: 0.95, asset_allocation: [{ category: "Equity", percentage: 65, color: "#10b981" }, { category: "Debt", percentage: 25, color: "#3b82f6" }, { category: "Gold", percentage: 10, color: "#eab308" }], top_holdings: [{ name: "HDFC Bank", ticker: "HDFCBANK", sector: "Banking", allocation_percentage: 7.2, returns_1y: 8.2, risk_level: "Moderate" }], historical_nav: [{ date: "2023-01-01", value: 52 }, { date: "2023-06-01", value: 58 }, { date: "2023-12-01", value: 65.4 }] },
+    { _id: 'fund-quant', name: "Quant Multi Asset Fund", fund_manager: "Sandeep Tandon", description: "Dynamically managed with agile allocation across asset classes.", aum: 5600, nav: 112.3, risk_category: "Very High", expense_ratio: 1.95, pe_ratio: 26.8, sharpe_ratio: 1.25, asset_allocation: [{ category: "Equity", percentage: 75, color: "#10b981" }, { category: "Debt", percentage: 10, color: "#3b82f6" }, { category: "Gold", percentage: 10, color: "#eab308" }, { category: "Cash", percentage: 5, color: "#9ca3af" }], top_holdings: [{ name: "Adani Power", ticker: "ADANIPOWER", sector: "Utilities", allocation_percentage: 8.5, returns_1y: 45.2, risk_level: "Very High" }], historical_nav: [{ date: "2023-01-01", value: 85 }, { date: "2023-06-01", value: 98 }, { date: "2023-12-01", value: 112.3 }] },
+    { _id: 'fund-nippon', name: "Nippon India Multi Asset Fund", fund_manager: "Ashutosh Bhargava", description: "Long term wealth creation via Equity, Debt, Gold and Commodities.", aum: 9800, nav: 19.8, risk_category: "High", expense_ratio: 1.45, pe_ratio: 21.0, sharpe_ratio: 0.88, asset_allocation: [{ category: "Equity", percentage: 50, color: "#10b981" }, { category: "Debt", percentage: 20, color: "#3b82f6" }, { category: "Gold", percentage: 20, color: "#eab308" }, { category: "Intl Equity", percentage: 10, color: "#a855f7" }], top_holdings: [{ name: "L&T", ticker: "LT", sector: "Construction", allocation_percentage: 4.5, returns_1y: 28.4, risk_level: "High" }], historical_nav: [{ date: "2023-01-01", value: 15 }, { date: "2023-06-01", value: 17.2 }, { date: "2023-12-01", value: 19.8 }] },
+    { _id: 'fund-tata', name: "Tata Multi Asset Opportunities Fund", fund_manager: "Rahul Singh", description: "Equity, Debt and Commodity Derivatives for income and capital appreciation.", aum: 6200, nav: 35.6, risk_category: "Very High", expense_ratio: 1.60, pe_ratio: 23.4, sharpe_ratio: 0.82, asset_allocation: [{ category: "Equity", percentage: 65, color: "#10b981" }, { category: "Debt", percentage: 15, color: "#3b82f6" }, { category: "Commodities", percentage: 20, color: "#eab308" }], top_holdings: [{ name: "Tata Motors", ticker: "TATAMOTORS", sector: "Auto", allocation_percentage: 5.2, returns_1y: 35.6, risk_level: "High" }], historical_nav: [{ date: "2023-01-01", value: 28 }, { date: "2023-06-01", value: 31.5 }, { date: "2023-12-01", value: 35.6 }] },
+    { _id: 'fund-kotak', name: "Kotak Multi Asset Allocator Fund", fund_manager: "Devender Singhal", description: "Primary investment in Equity & Debt mutual fund schemes and ETFs.", aum: 11500, nav: 42.1, risk_category: "High", expense_ratio: 0.65, pe_ratio: 20.5, sharpe_ratio: 0.78, asset_allocation: [{ category: "Equity", percentage: 40, color: "#10b981" }, { category: "Debt", percentage: 40, color: "#3b82f6" }, { category: "Gold", percentage: 15, color: "#eab308" }, { category: "REITs", percentage: 5, color: "#ec4899" }], top_holdings: [{ name: "Kotak Flexicap Fund", ticker: "MFUNIT", sector: "Mutual Fund", allocation_percentage: 20.0, returns_1y: 16.5, risk_level: "High" }], historical_nav: [{ date: "2023-01-01", value: 36 }, { date: "2023-06-01", value: 39 }, { date: "2023-12-01", value: 42.1 }] },
+    { _id: 'fund-uti', name: "UTI Multi Asset Fund", fund_manager: "Vetri Subramaniam", description: "Invests across Equity, Debt, Gold and International Equity.", aum: 7800, nav: 28.4, risk_category: "High", expense_ratio: 1.58, pe_ratio: 19.8, sharpe_ratio: 0.91, asset_allocation: [{ category: "Equity", percentage: 60, color: "#10b981" }, { category: "Debt", percentage: 25, color: "#3b82f6" }, { category: "Gold", percentage: 10, color: "#eab308" }, { category: "Intl Equity", percentage: 5, color: "#a855f7" }], top_holdings: [{ name: "ITC Ltd", ticker: "ITC", sector: "FMCG", allocation_percentage: 5.8, returns_1y: 18.5, risk_level: "Moderate" }], historical_nav: [{ date: "2023-01-01", value: 22 }, { date: "2023-06-01", value: 25.5 }, { date: "2023-12-01", value: 28.4 }] },
+    { _id: 'fund-edel', name: "Edelweiss Multi-Asset Allocation Fund", fund_manager: "Bhavesh Jain", description: "Dynamic allocation with value investing across multiple asset classes.", aum: 4500, nav: 16.7, risk_category: "Very High", expense_ratio: 1.85, pe_ratio: 25.6, sharpe_ratio: 1.05, asset_allocation: [{ category: "Equity", percentage: 70, color: "#10b981" }, { category: "Debt", percentage: 15, color: "#3b82f6" }, { category: "Gold", percentage: 12, color: "#eab308" }, { category: "Cash", percentage: 3, color: "#9ca3af" }], top_holdings: [{ name: "Bajaj Finance", ticker: "BAJFINANCE", sector: "NBFC", allocation_percentage: 6.8, returns_1y: 24.5, risk_level: "High" }], historical_nav: [{ date: "2023-01-01", value: 12.5 }, { date: "2023-06-01", value: 14.8 }, { date: "2023-12-01", value: 16.7 }] },
+    { _id: 'fund-dsp', name: "DSP Multi Asset Fund", fund_manager: "Anil Ghelani", description: "Balanced approach with strategic allocation to Equity, Fixed Income, and Alternatives.", aum: 13200, nav: 52.9, risk_category: "High", expense_ratio: 1.52, pe_ratio: 21.7, sharpe_ratio: 0.87, asset_allocation: [{ category: "Equity", percentage: 55, color: "#10b981" }, { category: "Debt", percentage: 30, color: "#3b82f6" }, { category: "Gold", percentage: 12, color: "#eab308" }, { category: "REITs", percentage: 3, color: "#ec4899" }], top_holdings: [{ name: "Kotak Mahindra Bank", ticker: "KOTAKBANK", sector: "Banking", allocation_percentage: 4.9, returns_1y: 13.2, risk_level: "Moderate" }], historical_nav: [{ date: "2023-01-01", value: 44 }, { date: "2023-06-01", value: 48.2 }, { date: "2023-12-01", value: 52.9 }] },
+    { _id: 'fund-absl', name: "Aditya Birla SL Multi-Asset Allocation Fund", fund_manager: "Mahesh Patil", description: "Tactical asset allocation with focus on capital preservation and growth.", aum: 10500, nav: 38.2, risk_category: "High", expense_ratio: 1.68, pe_ratio: 22.9, sharpe_ratio: 0.84, asset_allocation: [{ category: "Equity", percentage: 50, color: "#10b981" }, { category: "Debt", percentage: 35, color: "#3b82f6" }, { category: "Gold", percentage: 15, color: "#eab308" }], top_holdings: [{ name: "SBI", ticker: "SBIN", sector: "Banking", allocation_percentage: 5.5, returns_1y: 15.8, risk_level: "Moderate" }], historical_nav: [{ date: "2023-01-01", value: 32 }, { date: "2023-06-01", value: 35.5 }, { date: "2023-12-01", value: 38.2 }] },
+    { _id: 'fund-franklin', name: "Franklin India Multi-Asset Solution Fund", fund_manager: "R. Janakiraman", description: "Global diversified approach with investments in Indian and International markets.", aum: 6900, nav: 24.6, risk_category: "Very High", expense_ratio: 1.75, pe_ratio: 27.3, sharpe_ratio: 1.12, asset_allocation: [{ category: "Equity", percentage: 65, color: "#10b981" }, { category: "Debt", percentage: 20, color: "#3b82f6" }, { category: "Intl Equity", percentage: 10, color: "#a855f7" }, { category: "Gold", percentage: 5, color: "#eab308" }], top_holdings: [{ name: "Larsen & Toubro", ticker: "LT", sector: "Construction", allocation_percentage: 5.2, returns_1y: 28.4, risk_level: "High" }], historical_nav: [{ date: "2023-01-01", value: 18 }, { date: "2023-06-01", value: 21.5 }, { date: "2023-12-01", value: 24.6 }] },
+    { _id: 'fund-mirae', name: "Mirae Asset Aggressive Hybrid Fund", fund_manager: "Neelesh Surana", description: "Aggressive allocation strategy with higher equity exposure for long-term wealth creation.", aum: 15800, nav: 68.5, risk_category: "Very High", expense_ratio: 1.62, pe_ratio: 29.4, sharpe_ratio: 1.18, asset_allocation: [{ category: "Equity", percentage: 80, color: "#10b981" }, { category: "Debt", percentage: 15, color: "#3b82f6" }, { category: "Cash", percentage: 5, color: "#9ca3af" }], top_holdings: [{ name: "HDFC Bank", ticker: "HDFCBANK", sector: "Banking", allocation_percentage: 8.2, returns_1y: 8.2, risk_level: "Moderate" }], historical_nav: [{ date: "2023-01-01", value: 52 }, { date: "2023-06-01", value: 60.5 }, { date: "2023-12-01", value: 68.5 }] },
+    { _id: 'fund-invesco', name: "Invesco India Multi-Asset Fund", fund_manager: "Taher Badshah", description: "Conservative multi-asset approach with focus on stable returns and lower volatility.", aum: 5200, nav: 31.8, risk_category: "Moderate", expense_ratio: 1.48, pe_ratio: 18.2, sharpe_ratio: 0.76, asset_allocation: [{ category: "Equity", percentage: 45, color: "#10b981" }, { category: "Debt", percentage: 40, color: "#3b82f6" }, { category: "Gold", percentage: 10, color: "#eab308" }, { category: "Cash", percentage: 5, color: "#9ca3af" }], top_holdings: [{ name: "Nestle India", ticker: "NESTLEIND", sector: "FMCG", allocation_percentage: 4.2, returns_1y: 14.8, risk_level: "Low" }], historical_nav: [{ date: "2023-01-01", value: 27.5 }, { date: "2023-06-01", value: 29.8 }, { date: "2023-12-01", value: 31.8 }] },
+];
+
 // @desc    Get all funds
 // @route   GET /api/funds
 // @access  Public
 router.get('/', async (req, res) => {
     try {
-        const funds = await Fund.find({});
-        res.json(funds);
+        let funds;
+        try {
+            funds = await Fund.find({});
+            if (!funds || funds.length === 0) funds = null;
+        } catch (dbErr) {
+            funds = null;
+        }
+        res.json(funds || SEED_FUNDS);
     } catch (error) {
-        res.status(500).json({ message: 'Server Error' });
+        res.json(SEED_FUNDS);
     }
 });
 
@@ -19,7 +44,16 @@ router.get('/', async (req, res) => {
 // @access  Public
 router.get('/:id', async (req, res) => {
     try {
-        const fund = await Fund.findById(req.params.id);
+        let fund;
+        try {
+            fund = await Fund.findById(req.params.id);
+        } catch (dbErr) {
+            fund = null;
+        }
+        if (!fund) {
+            // Try in-memory fallback by _id string
+            fund = SEED_FUNDS.find(f => f._id === req.params.id);
+        }
         if (fund) {
             res.json(fund);
         } else {
@@ -29,6 +63,8 @@ router.get('/:id', async (req, res) => {
         res.status(500).json({ message: 'Server Error' });
     }
 });
+
+
 
 // @desc    Seed database with sample data
 // @route   POST /api/funds/seed
