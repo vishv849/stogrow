@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import axios from 'axios';
+import api from '../api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -140,7 +140,7 @@ const Markets = () => {
     const fetchStocks = useCallback(async (silent = false) => {
         if (!silent) setLoading(true);
         try {
-            const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/stocks?type=${activeTab}`);
+            const res = await api.get('/api/stocks?type=${activeTab}');
             const data = res.data;
 
             setStocks(prev => {

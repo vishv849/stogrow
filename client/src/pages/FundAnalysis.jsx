@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../api';
 import { motion } from 'framer-motion';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import AssetAllocationChart from '../components/AssetAllocationChart';
@@ -27,7 +27,7 @@ const FundAnalysis = () => {
     useEffect(() => {
         const fetchFund = async () => {
             try {
-                const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/funds/${id}`);
+                const res = await api.get('/api/funds/${id}');
                 setFund(res.data);
                 setLoading(false);
             } catch (err) {

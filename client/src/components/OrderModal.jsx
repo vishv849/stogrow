@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ShoppingCart, TrendingDown, ChevronDown, Info, Wallet } from 'lucide-react';
 
@@ -52,7 +52,7 @@ const OrderModal = ({ stock, defaultSide = 'buy', onClose, onSuccess }) => {
 
         setLoading(true);
         try {
-            const res = await axios.post(`${import.meta.env.VITE_API_URL}/api/orders/place`, {
+            const res = await api.post('/api/orders/place', {
                 stockSymbol: stock.symbol,
                 transactionType: side,
                 orderType,

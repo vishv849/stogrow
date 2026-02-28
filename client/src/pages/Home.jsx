@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import axios from 'axios';
+import api from '../api';
 import {
     ArrowRight, TrendingUp, TrendingDown, Activity, Shield, Zap,
     BarChart2, Globe, DollarSign, BookOpen, ChevronRight, Star
@@ -37,7 +37,7 @@ const MarketSnapshot = () => {
 
     const fetchSnap = useCallback(async () => {
         try {
-            const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/stocks`);
+            const res = await api.get('/api/stocks');
             const filtered = res.data
                 .filter(s => MARKET_SNAPSHOTS.some(m => m.symbol === s.symbol))
                 .map(s => ({ ...s, label: MARKET_SNAPSHOTS.find(m => m.symbol === s.symbol)?.label }));

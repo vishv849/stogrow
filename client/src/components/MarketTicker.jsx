@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import axios from 'axios';
+import api from '../api';
 import { TrendingUp, TrendingDown, Wifi } from 'lucide-react';
 
 const WATCH = [
@@ -22,7 +22,7 @@ const MarketTicker = () => {
 
     const fetch = useCallback(async () => {
         try {
-            const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/stocks`);
+            const res = await api.get('/api/stocks');
             const filtered = res.data
                 .filter(s => WATCH.some(w => w.symbol === s.symbol))
                 .map(s => ({ ...s, label: WATCH.find(w => w.symbol === s.symbol)?.label }));

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import axios from 'axios';
+import api from '../api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
@@ -91,7 +91,7 @@ const StockDetail = () => {
 
     const fetchStock = useCallback(async (silent = false) => {
         try {
-            const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/stocks/${symbol}`);
+            const res = await api.get('/api/stocks/${symbol}');
             const data = res.data;
             if (prevPrice.current !== null) {
                 setPriceChange(data.currentPrice > prevPrice.current ? 'up' : data.currentPrice < prevPrice.current ? 'down' : null);

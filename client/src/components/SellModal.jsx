@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, TrendingDown, AlertCircle, Info } from 'lucide-react';
-import axios from 'axios';
+import api from '../api';
 
 const SellModal = ({ isOpen, onClose, investment, onSuccess }) => {
     const [units, setUnits] = useState('');

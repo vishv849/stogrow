@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api';
 import { motion } from 'framer-motion';
 import { TrendingUp, TrendingDown, Wallet, Plus, ArrowUpRight, Clock, DollarSign, BarChart2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -35,7 +35,7 @@ const Portfolio = () => {
     const fetchPortfolio = async () => {
         try {
             const token = localStorage.getItem('token');
-            const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/investments/portfolio`, {
+            const response = await api.get('/api/investments/portfolio', {
                 headers: { Authorization: `Bearer ${token}` }
             });
             setPortfolio(response.data);
@@ -49,7 +49,7 @@ const Portfolio = () => {
     const fetchTransactions = async () => {
         try {
             const token = localStorage.getItem('token');
-            const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/investments/transactions`, {
+            const response = await api.get('/api/investments/transactions', {
                 headers: { Authorization: `Bearer ${token}` }
             });
             setTransactions(response.data);
@@ -61,7 +61,7 @@ const Portfolio = () => {
     const fetchStockHoldings = async () => {
         try {
             const token = localStorage.getItem('token');
-            const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/orders/holdings`, {
+            const response = await api.get('/api/orders/holdings', {
                 headers: { Authorization: `Bearer ${token}` }
             });
             setStockHoldings(response.data);
@@ -74,8 +74,8 @@ const Portfolio = () => {
         e.preventDefault();
         try {
             const token = localStorage.getItem('token');
-            const response = await axios.post(
-                `${import.meta.env.VITE_API_URL}/api/investments/wallet/deposit`,
+            const response = await api.post(
+                '/api/investments/wallet/deposit',
                 { amount: parseFloat(depositAmount) },
                 { headers: { Authorization: `Bearer ${token}` } }
             );

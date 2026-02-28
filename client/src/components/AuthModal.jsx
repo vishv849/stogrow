@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Mail, Lock, User, Phone } from 'lucide-react';
-import axios from 'axios';
+import api from '../api';
 
 const AuthModal = ({ isOpen, onClose, onLoginSuccess }) => {
     const [isSignUp, setIsSignUp] = useState(false);
@@ -34,7 +34,7 @@ const AuthModal = ({ isOpen, onClose, onLoginSuccess }) => {
                 ? formData
                 : { email: formData.email, password: formData.password };
 
-            const response = await axios.post(`${import.meta.env.VITE_API_URL}${endpoint}`, payload);
+            const response = await api.post(endpoint, payload);
 
             // Store token in localStorage
             localStorage.setItem('token', response.data.token);

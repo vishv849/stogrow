@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import axios from 'axios';
+import api from '../api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -109,7 +109,7 @@ const Orders = () => {
         const token = localStorage.getItem('token');
         if (!token) { setLoading(false); return; }
         try {
-            const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/orders`, {
+            const res = await api.get('/api/orders', {
                 headers: { Authorization: `Bearer ${token}` }
             });
             setOrders(res.data);
@@ -125,7 +125,7 @@ const Orders = () => {
     const cancelOrder = async (id) => {
         const token = localStorage.getItem('token');
         try {
-            await axios.patch(`${import.meta.env.VITE_API_URL}/api/orders/${id}/cancel`, {}, {
+            await api.patch('/api/orders/${id}/cancel', {}, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             fetchOrders();
