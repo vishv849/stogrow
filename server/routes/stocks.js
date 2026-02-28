@@ -125,10 +125,21 @@ router.get('/', async (req, res) => {
 // @access  Public
 router.get('/:symbol', async (req, res) => {
     try {
-        const stock = await Stock.findOne({ symbol: req.params.symbol.toUpperCase() });
+        let stock = null;
+        try {
+            const found = await Stock.findOne({ symbol: req.params.symbol.toUpperCase() });
+            if (found) stock = found.toObject();
+        } catch (dbErr) {
+            stock = null;
+        }
+
+        // Fallback to in-memory seed data
+        if (!stock) {
+            stock = SEED_STOCKS.find(s => s.symbol === req.params.symbol.toUpperCase());
+        }
+
         if (!stock) return res.status(404).json({ message: 'Stock not found' });
 
-        const doc = stock.toObject();
         const livePrice = simulatePrice(stock.currentPrice);
         const change = parseFloat((livePrice - stock.previousClose).toFixed(2));
         const changePercent = parseFloat(((change / stock.previousClose) * 100).toFixed(2));
@@ -155,7 +166,7 @@ router.get('/:symbol', async (req, res) => {
         }
 
         res.json({
-            ...doc,
+            ...stock,
             currentPrice: livePrice,
             change,
             changePercent,
