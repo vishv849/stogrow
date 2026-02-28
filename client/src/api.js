@@ -1,10 +1,11 @@
 import axios from 'axios';
 
-// Central axios instance — reads backend URL from environment variable.
-// Set VITE_API_URL=http://localhost:5000 for local dev
-// Set VITE_API_URL=https://your-backend.onrender.com for production (on Vercel)
+// Reads VITE_API_URL from env.
+// "" (empty) = same-origin Vercel deploy (frontend + backend on same URL)
+// "http://localhost:5000" = local dev
+// "https://your-backend.onrender.com" = separate backend
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000',
+    baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:5000',
     withCredentials: true,
     headers: {
         'Content-Type': 'application/json',
