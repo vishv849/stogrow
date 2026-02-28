@@ -22,6 +22,12 @@ app.get('/', (req, res) => {
 
 // Import and use routes
 app.use('/api/funds', require('./routes/funds'));
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/investments', require('./routes/investments'));
+app.use('/api/payments', require('./routes/payments'));
+app.use('/api/stocks', require('./routes/stocks'));
+app.use('/api/orders', require('./routes/orders'));
+
 
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);

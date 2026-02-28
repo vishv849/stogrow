@@ -1,17 +1,28 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { motion } from 'framer-motion';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import AssetAllocationChart from '../components/AssetAllocationChart';
-import { ArrowLeft, TrendingUp, AlertTriangle } from 'lucide-react';
+import InvestmentModal from '../components/InvestmentModal';
+import { ArrowLeft, TrendingUp, AlertTriangle, Wallet } from 'lucide-react';
 
 const FundAnalysis = () => {
     const { id } = useParams();
+    const navigate = useNavigate();
     const [fund, setFund] = useState(null);
     const [loading, setLoading] = useState(true);
     const [investmentAmount, setInvestmentAmount] = useState(10000);
     const [investmentYears, setInvestmentYears] = useState(5);
+    const [isInvestModalOpen, setIsInvestModalOpen] = useState(false);
+    const [currentUser, setCurrentUser] = useState(null);
+
+    useEffect(() => {
+        const user = localStorage.getItem('user');
+        if (user) {
+            setCurrentUser(JSON.parse(user));
+        }
+    }, []);
 
     useEffect(() => {
         const fetchFund = async () => {
@@ -26,6 +37,16 @@ const FundAnalysis = () => {
         };
         fetchFund();
     }, [id]);
+
+    const handleInvestmentSuccess = (data) => {
+        // Update current user with new wallet balance
+        const updatedUser = JSON.parse(localStorage.getItem('user'));
+        setCurrentUser(updatedUser);
+        // Optionally navigate to portfolio
+        setTimeout(() => {
+            navigate('/portfolio');
+        }, 1500);
+    };
 
     if (loading) return (
         <div className="flex items-center justify-center min-h-screen">
@@ -75,6 +96,37 @@ const FundAnalysis = () => {
                             <Stat label="Expense Ratio" value={`${fund.expense_ratio}%`} />
                             <Stat label="P/E Ratio" value={fund.pe_ratio} />
                             <Stat label="Sharpe Ratio" value={fund.sharpe_ratio} />
+                        </div>
+
+                        {/* Invest Now Button */}
+                        <div className="mt-8 pt-6 border-t border-white/10">
+                            {currentUser ? (
+                                <div className="flex items-center justify-between gap-4">
+                                    <div className="flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl border border-white/10">
+                                        <Wallet size={20} className="text-primary" />
+                                        <div>
+                                            <p className="text-xs text-gray-400">Wallet Balance</p>
+                                            <p className="text-lg font-semibold text-white">₹{currentUser.wallet?.balance?.toLocaleString() || 0}</p>
+                                        </div>
+                                    </div>
+                                    <button
+                                        onClick={() => setIsInvestModalOpen(true)}
+                                        className="px-8 py-3 bg-gradient-to-r from-primary to-cyan-400 hover:from-primary/90 hover:to-cyan-400/90 rounded-xl text-white font-semibold transition-all shadow-lg shadow-primary/20"
+                                    >
+                                        Invest Now
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className="text-center p-6 bg-yellow-500/10 border border-yellow-500/20 rounded-xl">
+                                    <p className="text-yellow-400 mb-3">Please sign in to start investing</p>
+                                    <Link
+                                        to="/"
+                                        className="inline-block px-6 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-white transition-colors"
+                                    >
+                                        Go to Home
+                                    </Link>
+                                </div>
+                            )}
                         </div>
                     </div>
 
@@ -201,6 +253,14 @@ const FundAnalysis = () => {
                     </div>
                 </div>
             </motion.div>
+
+            {/* Investment Modal */}
+            <InvestmentModal
+                isOpen={isInvestModalOpen}
+                onClose={() => setIsInvestModalOpen(false)}
+                fund={fund}
+                onSuccess={handleInvestmentSuccess}
+            />
         </div>
     );
 };

@@ -249,6 +249,193 @@ router.post('/seed', async (req, res) => {
                     { date: new Date("2023-06-01"), value: 39 },
                     { date: new Date("2023-12-01"), value: 42.1 }
                 ]
+            },
+            {
+                name: "UTI Multi Asset Fund",
+                fund_manager: "Vetri Subramaniam",
+                description: "Invests across Equity, Debt, Gold and International Equity to provide optimal risk-adjusted returns.",
+                aum: 7800,
+                nav: 28.4,
+                risk_category: "High",
+                expense_ratio: 1.58,
+                pe_ratio: 19.8,
+                sharpe_ratio: 0.91,
+                asset_allocation: [
+                    { category: "Equity", percentage: 60, color: "#10b981" },
+                    { category: "Debt", percentage: 25, color: "#3b82f6" },
+                    { category: "Gold", percentage: 10, color: "#eab308" },
+                    { category: "Intl Equity", percentage: 5, color: "#a855f7" }
+                ],
+                top_holdings: [
+                    { name: "ITC Ltd", ticker: "ITC", sector: "FMCG", allocation_percentage: 5.8, returns_1y: 18.5, risk_level: "Moderate" },
+                    { name: "Maruti Suzuki", ticker: "MARUTI", sector: "Auto", allocation_percentage: 4.2, returns_1y: 22.1, risk_level: "High" },
+                    { name: "Gold ETF", ticker: "GOLDETF", sector: "Commodities", allocation_percentage: 9.5, returns_1y: 15.6, risk_level: "Low" }
+                ],
+                historical_nav: [
+                    { date: new Date("2023-01-01"), value: 22 },
+                    { date: new Date("2023-06-01"), value: 25.5 },
+                    { date: new Date("2023-12-01"), value: 28.4 }
+                ]
+            },
+            {
+                name: "Edelweiss Multi-Asset Allocation Fund",
+                fund_manager: "Bhavesh Jain",
+                description: "Dynamic allocation fund focusing on value investing across multiple asset classes.",
+                aum: 4500,
+                nav: 16.7,
+                risk_category: "Very High",
+                expense_ratio: 1.85,
+                pe_ratio: 25.6,
+                sharpe_ratio: 1.05,
+                asset_allocation: [
+                    { category: "Equity", percentage: 70, color: "#10b981" },
+                    { category: "Debt", percentage: 15, color: "#3b82f6" },
+                    { category: "Gold", percentage: 12, color: "#eab308" },
+                    { category: "Cash", percentage: 3, color: "#9ca3af" }
+                ],
+                top_holdings: [
+                    { name: "Bajaj Finance", ticker: "BAJFINANCE", sector: "NBFC", allocation_percentage: 6.8, returns_1y: 24.5, risk_level: "High" },
+                    { name: "Asian Paints", ticker: "ASIANPAINT", sector: "Paints", allocation_percentage: 5.2, returns_1y: 16.8, risk_level: "Moderate" },
+                    { name: "Sovereign Gold Bond", ticker: "SGB", sector: "Commodities", allocation_percentage: 11.5, returns_1y: 11.0, risk_level: "Low" }
+                ],
+                historical_nav: [
+                    { date: new Date("2023-01-01"), value: 12.5 },
+                    { date: new Date("2023-06-01"), value: 14.8 },
+                    { date: new Date("2023-12-01"), value: 16.7 }
+                ]
+            },
+            {
+                name: "DSP Multi Asset Fund",
+                fund_manager: "Anil Ghelani",
+                description: "Balanced approach with strategic allocation to Equity, Fixed Income, and Alternative assets.",
+                aum: 13200,
+                nav: 52.9,
+                risk_category: "High",
+                expense_ratio: 1.52,
+                pe_ratio: 21.7,
+                sharpe_ratio: 0.87,
+                asset_allocation: [
+                    { category: "Equity", percentage: 55, color: "#10b981" },
+                    { category: "Debt", percentage: 30, color: "#3b82f6" },
+                    { category: "Gold", percentage: 12, color: "#eab308" },
+                    { category: "REITs", percentage: 3, color: "#ec4899" }
+                ],
+                top_holdings: [
+                    { name: "Kotak Mahindra Bank", ticker: "KOTAKBANK", sector: "Banking", allocation_percentage: 4.9, returns_1y: 13.2, risk_level: "Moderate" },
+                    { name: "Wipro", ticker: "WIPRO", sector: "Technology", allocation_percentage: 4.5, returns_1y: 10.5, risk_level: "Moderate" },
+                    { name: "Corporate Bonds", ticker: "CORPBOND", sector: "Debt", allocation_percentage: 22.0, returns_1y: 7.8, risk_level: "Low" }
+                ],
+                historical_nav: [
+                    { date: new Date("2023-01-01"), value: 44 },
+                    { date: new Date("2023-06-01"), value: 48.2 },
+                    { date: new Date("2023-12-01"), value: 52.9 }
+                ]
+            },
+            {
+                name: "Aditya Birla SL Multi-Asset Allocation Fund",
+                fund_manager: "Mahesh Patil",
+                description: "Tactical asset allocation fund with focus on capital preservation and growth.",
+                aum: 10500,
+                nav: 38.2,
+                risk_category: "High",
+                expense_ratio: 1.68,
+                pe_ratio: 22.9,
+                sharpe_ratio: 0.84,
+                asset_allocation: [
+                    { category: "Equity", percentage: 50, color: "#10b981" },
+                    { category: "Debt", percentage: 35, color: "#3b82f6" },
+                    { category: "Gold", percentage: 15, color: "#eab308" }
+                ],
+                top_holdings: [
+                    { name: "SBI", ticker: "SBIN", sector: "Banking", allocation_percentage: 5.5, returns_1y: 15.8, risk_level: "Moderate" },
+                    { name: "HUL", ticker: "HINDUNILVR", sector: "FMCG", allocation_percentage: 4.8, returns_1y: 12.4, risk_level: "Low" },
+                    { name: "Government Securities", ticker: "GSEC", sector: "Debt", allocation_percentage: 28.0, returns_1y: 6.5, risk_level: "Very Low" }
+                ],
+                historical_nav: [
+                    { date: new Date("2023-01-01"), value: 32 },
+                    { date: new Date("2023-06-01"), value: 35.5 },
+                    { date: new Date("2023-12-01"), value: 38.2 }
+                ]
+            },
+            {
+                name: "Franklin India Multi-Asset Solution Fund",
+                fund_manager: "R. Janakiraman",
+                description: "Global diversified approach with investments in Indian and International markets.",
+                aum: 6900,
+                nav: 24.6,
+                risk_category: "Very High",
+                expense_ratio: 1.75,
+                pe_ratio: 27.3,
+                sharpe_ratio: 1.12,
+                asset_allocation: [
+                    { category: "Equity", percentage: 65, color: "#10b981" },
+                    { category: "Debt", percentage: 20, color: "#3b82f6" },
+                    { category: "Intl Equity", percentage: 10, color: "#a855f7" },
+                    { category: "Gold", percentage: 5, color: "#eab308" }
+                ],
+                top_holdings: [
+                    { name: "Larsen & Toubro", ticker: "LT", sector: "Construction", allocation_percentage: 5.2, returns_1y: 28.4, risk_level: "High" },
+                    { name: "Sun Pharma", ticker: "SUNPHARMA", sector: "Pharma", allocation_percentage: 4.6, returns_1y: 19.2, risk_level: "Moderate" },
+                    { name: "US Tech ETF", ticker: "USTECH", sector: "International", allocation_percentage: 9.5, returns_1y: 32.5, risk_level: "Very High" }
+                ],
+                historical_nav: [
+                    { date: new Date("2023-01-01"), value: 18 },
+                    { date: new Date("2023-06-01"), value: 21.5 },
+                    { date: new Date("2023-12-01"), value: 24.6 }
+                ]
+            },
+            {
+                name: "Mirae Asset Aggressive Hybrid Fund",
+                fund_manager: "Neelesh Surana",
+                description: "Aggressive allocation strategy with higher equity exposure for long-term wealth creation.",
+                aum: 15800,
+                nav: 68.5,
+                risk_category: "Very High",
+                expense_ratio: 1.62,
+                pe_ratio: 29.4,
+                sharpe_ratio: 1.18,
+                asset_allocation: [
+                    { category: "Equity", percentage: 80, color: "#10b981" },
+                    { category: "Debt", percentage: 15, color: "#3b82f6" },
+                    { category: "Cash", percentage: 5, color: "#9ca3af" }
+                ],
+                top_holdings: [
+                    { name: "HDFC Bank", ticker: "HDFCBANK", sector: "Banking", allocation_percentage: 8.2, returns_1y: 8.2, risk_level: "Moderate" },
+                    { name: "Reliance Industries", ticker: "RELIANCE", sector: "Energy", allocation_percentage: 7.5, returns_1y: 12.4, risk_level: "High" },
+                    { name: "Infosys", ticker: "INFY", sector: "Technology", allocation_percentage: 6.8, returns_1y: 9.5, risk_level: "High" }
+                ],
+                historical_nav: [
+                    { date: new Date("2023-01-01"), value: 52 },
+                    { date: new Date("2023-06-01"), value: 60.5 },
+                    { date: new Date("2023-12-01"), value: 68.5 }
+                ]
+            },
+            {
+                name: "Invesco India Multi-Asset Fund",
+                fund_manager: "Taher Badshah",
+                description: "Conservative multi-asset approach with focus on stable returns and lower volatility.",
+                aum: 5200,
+                nav: 31.8,
+                risk_category: "Moderate",
+                expense_ratio: 1.48,
+                pe_ratio: 18.2,
+                sharpe_ratio: 0.76,
+                asset_allocation: [
+                    { category: "Equity", percentage: 45, color: "#10b981" },
+                    { category: "Debt", percentage: 40, color: "#3b82f6" },
+                    { category: "Gold", percentage: 10, color: "#eab308" },
+                    { category: "Cash", percentage: 5, color: "#9ca3af" }
+                ],
+                top_holdings: [
+                    { name: "Nestle India", ticker: "NESTLEIND", sector: "FMCG", allocation_percentage: 4.2, returns_1y: 14.8, risk_level: "Low" },
+                    { name: "ICICI Bank", ticker: "ICICIBANK", sector: "Banking", allocation_percentage: 3.8, returns_1y: 14.2, risk_level: "Moderate" },
+                    { name: "AAA Corporate Bonds", ticker: "CORPBOND", sector: "Debt", allocation_percentage: 32.0, returns_1y: 7.2, risk_level: "Low" }
+                ],
+                historical_nav: [
+                    { date: new Date("2023-01-01"), value: 27.5 },
+                    { date: new Date("2023-06-01"), value: 29.8 },
+                    { date: new Date("2023-12-01"), value: 31.8 }
+                ]
             }
         ];
 

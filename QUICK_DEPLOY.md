@@ -1,0 +1,18 @@
+#!/bin/bash
+
+echo "🚀 Quick Deploy to Vercel"
+echo "========================="
+echo ""
+echo "Step 1: Login to Vercel"
+echo "Run: vercel login"
+echo "Then follow the browser prompts"
+echo ""
+echo "Step 2: Deploy"
+echo "Run: cd client && vercel --prod"
+echo ""
+echo "That's it! Your site will be live in minutes."
+echo ""
+echo "📝 After deployment:"
+echo "1. Get MongoDB Atlas (free): https://mongodb.com/cloud/atlas"
+echo "2. Deploy backend to Render: https://render.com"
+echo "3. Update VITE_API_URL in Vercel settings"
