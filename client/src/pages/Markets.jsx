@@ -4,8 +4,75 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
     Search, TrendingUp, TrendingDown, BarChart2, Activity,
-    RefreshCw, ChevronUp, ChevronDown, Filter
+    RefreshCw, ChevronUp, ChevronDown, Filter, Zap
 } from 'lucide-react';
+
+const INDEX_SYMBOLS = [
+    { symbol: 'NIFTY 50', label: 'NIFTY 50' },
+    { symbol: 'BANK NIFTY', label: 'BANK NIFTY' },
+    { symbol: 'GOLDBEES', label: 'GOLD ETF' },
+    { symbol: 'NIFTYBEES', label: 'NIFTY ETF' },
+];
+
+// Mini SVG sparkline: last N prices drawn as a polyline
+const MiniSparkline = ({ prices, isUp }) => {
+    if (!prices || prices.length < 2) return <span className="text-gray-700 font-mono text-xs">—</span>;
+    const min = Math.min(...prices);
+    const max = Math.max(...prices);
+    const range = max - min || 1;
+    const w = 48, h = 20;
+    const pts = prices.map((p, i) => {
+        const x = (i / (prices.length - 1)) * w;
+        const y = h - ((p - min) / range) * (h - 2) - 1;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    return (
+        <svg width={w} height={h} className="overflow-visible">
+            <polyline points={pts} fill="none" stroke={isUp ? '#10b981' : '#ef4444'} strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
+        </svg>
+    );
+};
+
+// Live index bar at the top of the Markets page
+const LiveIndexBar = () => {
+    const [indices, setIndices] = useState([]);
+    const fetch = useCallback(async () => {
+        try {
+            const res = await api.get('/api/stocks');
+            const found = INDEX_SYMBOLS.map(idx => {
+                const s = res.data.find(d => d.symbol === idx.symbol);
+                return s ? { ...s, label: idx.label } : null;
+            }).filter(Boolean);
+            setIndices(found);
+        } catch { }
+    }, []);
+    useEffect(() => { fetch(); const id = setInterval(fetch, 2500); return () => clearInterval(id); }, [fetch]);
+
+    if (indices.length === 0) return null;
+    return (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+            {indices.map(idx => {
+                const isUp = idx.changePercent >= 0;
+                return (
+                    <div key={idx.symbol} className="glass rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+                        <div>
+                            <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-0.5">{idx.label}</p>
+                            <p className="text-base font-black text-white font-mono">₹{idx.currentPrice?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
+                        </div>
+                        <div className="text-right">
+                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${isUp ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'}`}>
+                                {isUp ? '+' : ''}{idx.changePercent?.toFixed(2)}%
+                            </span>
+                            <div className="flex justify-end mt-1">
+                                {isUp ? <TrendingUp size={12} className="text-emerald-500" /> : <TrendingDown size={12} className="text-red-500" />}
+                            </div>
+                        </div>
+                    </div>
+                );
+            })}
+        </div>
+    );
+};
 
 const TABS = [
     { key: 'stock', label: 'Stocks', icon: TrendingUp },
@@ -64,7 +131,7 @@ const SectorPill = ({ sector, active, onClick }) => (
     </button>
 );
 
-const StockRow = ({ s, flash, onClick }) => {
+const StockRow = ({ s, flash, sparkPrices, onClick }) => {
     const isUp = s.changePercent >= 0;
     const flashCls = flash === 'up' ? 'price-flash-up' : flash === 'down' ? 'price-flash-down' : '';
 
@@ -79,7 +146,12 @@ const StockRow = ({ s, flash, onClick }) => {
                         {s.symbol.slice(0, 2)}
                     </div>
                     <div>
-                        <p className="font-bold text-white text-sm font-mono">{s.symbol}</p>
+                        <div className="flex items-center gap-1.5">
+                            <p className="font-bold text-white text-sm font-mono">{s.symbol}</p>
+                            <span className={`px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-tighter ${s.exchange?.includes('NSI') || s.exchange?.includes('NSE') ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' : 'bg-orange-500/10 text-orange-400 border border-orange-500/20'}`}>
+                                {s.exchange?.includes('NSI') || s.exchange?.includes('NSE') ? 'NSE' : 'BSE'}
+                            </span>
+                        </div>
                         <p className="text-xs text-gray-500 truncate max-w-[140px]">{s.name}</p>
                     </div>
                 </div>
@@ -99,9 +171,8 @@ const StockRow = ({ s, flash, onClick }) => {
             </td>
             <td className="px-4 py-3.5 text-right text-xs text-gray-400 font-mono hidden md:table-cell">{fmtVol(s.volume)}</td>
             <td className="px-4 py-3.5 text-right hidden lg:table-cell">
-                <div className="flex flex-col items-end gap-0.5">
-                    <span className="text-xs text-emerald-400 font-mono">{s.high52w ? `₹${fmt(s.high52w)}` : '—'}</span>
-                    <span className="text-xs text-red-400 font-mono">{s.low52w ? `₹${fmt(s.low52w)}` : '—'}</span>
+                <div className="flex justify-end pr-2">
+                    <MiniSparkline prices={sparkPrices} isUp={isUp} />
                 </div>
             </td>
             {/* Extra columns for bonds/F&O */}
@@ -134,13 +205,14 @@ const Markets = () => {
     const [sortDir, setSortDir] = useState('desc');
     const [sectorFilter, setSectorFilter] = useState('All');
     const [lastUpdated, setLastUpdated] = useState(null);
+    const [priceHistory, setPriceHistory] = useState({}); // symbol → last 8 prices
     const intervalRef = useRef(null);
     const navigate = useNavigate();
 
-    const fetchStocks = useCallback(async (silent = false) => {
+    const fetchStocks = useCallback(async (silent = false, q = '') => {
         if (!silent) setLoading(true);
         try {
-            const res = await api.get(`/api/stocks?type=${activeTab}`);
+            const res = await api.get(`/api/stocks?type=${activeTab}&search=${q}`);
             const data = res.data;
 
             setStocks(prev => {
@@ -157,17 +229,34 @@ const Markets = () => {
                 }
                 return data;
             });
+
+            // Track price history (last 8 ticks per symbol)
+            setPriceHistory(prev => {
+                const next = { ...prev };
+                data.forEach(s => {
+                    const hist = prev[s.symbol] || [];
+                    next[s.symbol] = [...hist, s.currentPrice].slice(-8);
+                });
+                return next;
+            });
+
             setLastUpdated(new Date());
         } catch { }
         finally { if (!silent) setLoading(false); }
     }, [activeTab]);
 
     useEffect(() => {
-        fetchStocks();
-        clearInterval(intervalRef.current);
-        intervalRef.current = setInterval(() => fetchStocks(true), 2500);
-        return () => clearInterval(intervalRef.current);
-    }, [fetchStocks]);
+        const timer = setTimeout(() => {
+            fetchStocks(false, search);
+        }, 500); // Debounce search
+
+        return () => clearTimeout(timer);
+    }, [search, fetchStocks]);
+
+    useEffect(() => {
+        const interval = setInterval(() => fetchStocks(true, search), 5000);
+        return () => clearInterval(interval);
+    }, [fetchStocks, search]);
 
     // Unique sectors from current stocks
     const sectors = useMemo(() => {
@@ -226,10 +315,19 @@ const Markets = () => {
 
     return (
         <div className="max-w-screen-xl mx-auto px-4 py-8">
+            {/* Live Index Bar */}
+            <LiveIndexBar />
+
             {/* Header */}
-            <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-black text-white mb-1">Markets</h1>
+                    <div className="flex items-center gap-2 mb-1">
+                        <h1 className="text-3xl font-black text-white">Markets</h1>
+                        <span className="flex items-center gap-1 px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/20 rounded-full">
+                            <Zap size={10} className="text-emerald-400" />
+                            <span className="text-xs text-emerald-400 font-bold">LIVE</span>
+                        </span>
+                    </div>
                     <p className="text-gray-400 text-sm">Live prices across all asset classes · Auto-refreshes every 2.5s</p>
                 </div>
                 <div className="flex items-center gap-3 text-xs text-gray-500">
@@ -317,7 +415,7 @@ const Markets = () => {
                                 {colHeader('change', 'Change')}
                                 {colHeader('changePercent', '% Change')}
                                 <th className="px-4 py-3 text-right text-xs font-bold text-gray-500 uppercase tracking-wider hidden md:table-cell">Volume</th>
-                                <th className="px-4 py-3 text-right text-xs font-bold text-gray-500 uppercase tracking-wider hidden lg:table-cell">52W H/L</th>
+                                <th className="px-4 py-3 text-right text-xs font-bold text-gray-500 uppercase tracking-wider hidden lg:table-cell">Trend</th>
                                 <th className="px-4 py-3 text-right text-xs font-bold text-gray-500 uppercase tracking-wider hidden lg:table-cell">{extraColLabel()}</th>
                                 <th className="px-4 py-3 text-right text-xs font-bold text-gray-500 uppercase tracking-wider hidden xl:table-cell">{extraColLabel2()}</th>
                             </tr>
@@ -345,7 +443,8 @@ const Markets = () => {
                                         key={s.symbol}
                                         s={s}
                                         flash={flashMap[s.symbol]}
-                                        onClick={() => navigate(`/markets/${s.symbol}`)}
+                                        sparkPrices={priceHistory[s.symbol]}
+                                        onClick={() => navigate(`/markets/${s.rawSymbol || s.symbol}`)}
                                     />
                                 ))
                             )}
@@ -353,7 +452,9 @@ const Markets = () => {
                     </table>
                 </div>
             </div>
-            <p className="text-center text-xs text-gray-700 mt-4">Prices are simulated for educational purposes · Not real market data</p>
+            <p className="text-center text-xs text-gray-700 mt-4 font-semibold tracking-wide">
+                Live Market Data from NSE/BSE via Yahoo Finance · Data may be delayed by 5-15 mins during trading hours
+            </p>
         </div>
     );
 };

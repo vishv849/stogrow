@@ -43,7 +43,9 @@ router.post('/register', async (req, res) => {
                 id: user._id,
                 name: user.name,
                 email: user.email,
-                wallet: user.wallet
+                wallet: user.wallet,
+                totalInvested: user.totalInvested || 0,
+                currentValue: user.currentValue || 0
             }
         });
     } catch (error) {

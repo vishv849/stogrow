@@ -85,7 +85,7 @@ function AppInner() {
       {/* Content offset for navbar + ticker (~76px nav + ~34px ticker = ~110px) */}
       <div className="pt-28">
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Home currentUser={currentUser} onOpenAuth={() => setIsAuthModalOpen(true)} />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/portfolio" element={<Portfolio />} />
           <Route path="/analysis/:id" element={<FundAnalysis />} />

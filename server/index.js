@@ -1,7 +1,7 @@
 const express = require('express');
 const dotenv = require('dotenv');
-const cors = require('cors');
-const connectDB = require('./config/db');
+const corsMiddleware = require('./middlewares/cors');
+const connectDB = require('./DB/config/db');
 
 dotenv.config();
 
@@ -17,17 +17,7 @@ const allowedOrigins = [
     'http://localhost:5173',
     'http://localhost:3000',
 ];
-app.use(cors({
-    origin: (origin, callback) => {
-        // Allow requests with no origin (curl, Postman, same-origin) or from allowed list
-        if (!origin || allowedOrigins.includes(origin)) {
-            callback(null, true);
-        } else {
-            callback(new Error(`CORS: origin ${origin} not allowed`));
-        }
-    },
-    credentials: true,
-}));
+app.use(corsMiddleware);
 app.use(express.json());
 
 // Routes
