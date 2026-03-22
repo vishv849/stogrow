@@ -56,3 +56,4 @@ Quick start:
 ## Project Structure
 -   `/client`: React Frontend application.
 -   `/server`: Node.js/Express Backend API.
+# stogrow
