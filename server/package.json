@@ -11,27 +11,32 @@
     "format": "prettier --write \"**/*.js\"",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": ["trading", "stocks", "investments"],
+  "keywords": [
+    "trading",
+    "stocks",
+    "investments"
+  ],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "axios": "^1.13.6",
     "bcryptjs": "^3.0.3",
     "body-parser": "^2.2.2",
+    "cookie-parser": "^1.4.6",
     "cors": "^2.8.6",
     "dotenv": "^17.2.4",
     "express": "^5.2.1",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.1.6",
-    "cookie-parser": "^1.4.6",
-    "razorpay": "^2.9.6"
+    "razorpay": "^2.9.6",
+    "yahoo-finance2": "^3.14.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.4",
     "eslint": "^9.9.0",
-    "prettier": "^3.3.3",
     "eslint-config-prettier": "^9.1.0",
-    "eslint-plugin-prettier": "^5.2.1"
+    "eslint-plugin-prettier": "^5.2.1",
+    "nodemon": "^3.1.4",
+    "prettier": "^3.3.3"
   }
 }

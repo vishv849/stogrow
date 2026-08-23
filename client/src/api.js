@@ -1,11 +1,12 @@
 import axios from 'axios';
 
-// Reads VITE_API_URL from env.
-// "" (empty) = same-origin Vercel deploy (frontend + backend on same URL)
-// "http://localhost:5000" = local dev
-// "https://your-backend.onrender.com" = separate backend
+// Use Vite's proxy in development (baseURL = ''), so requests go through /api
+// and Vite forwards to http://127.0.0.1:5000 — no cross-origin CORS issues.
+// For production, VITE_API_URL should be set to the deployed backend URL.
+const BASE_URL = import.meta.env.VITE_API_URL ?? '';
+
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:5000',
+    baseURL: BASE_URL,
     withCredentials: true,
     headers: {
         'Content-Type': 'application/json',
@@ -21,14 +22,19 @@ api.interceptors.request.use((config) => {
     return config;
 }, (error) => Promise.reject(error));
 
-// Automatically handle 401 Unauthorized — clear session and redirect
+// Automatically handle 401 Unauthorized — clear session and redirect to home.
+// Exception: don't redirect if we're already on an auth page (login/signup).
 api.interceptors.response.use(
     (response) => response,
     (error) => {
         if (error.response?.status === 401) {
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
-            window.location.href = '/';
+            const authPages = ['/login', '/signup'];
+            const isAuthPage = authPages.some(p => window.location.pathname.startsWith(p));
+            if (!isAuthPage) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/';
+            }
         }
         return Promise.reject(error);
     }

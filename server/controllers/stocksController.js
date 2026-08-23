@@ -1,5 +1,5 @@
 const Stock = require('../models/Stock');
-const { searchYahooSymbols, fetchYahooQuote, fetchYahooDetail, TOP_TICKERS } = require('../utils/yahooApi');
+const { searchYahooSymbols, fetchYahooQuotesBulk, fetchYahooDetail, TOP_TICKERS } = require('../utils/yahooApi');
 
 // @desc    Get all stocks (Real-time from Yahoo Finance)
 const getAllStocks = async (req, res) => {
@@ -18,13 +18,14 @@ const getAllStocks = async (req, res) => {
             }
         }
 
-        const quotes = await Promise.all(tickersToFetch.map(ticker => fetchYahooQuote(ticker)));
-        let liveStocks = quotes.filter(q => q !== null);
+        // Use bulk fetch for much better performance
+        let liveStocks = await fetchYahooQuotesBulk(tickersToFetch);
 
         if (type) {
             liveStocks = liveStocks.filter(s => s.type === type);
         }
 
+        // Add dummy sparkline data for UI (last price and current price)
         liveStocks = liveStocks.map(s => ({
             ...s,
             _id: s.rawSymbol || s.symbol,
@@ -53,23 +54,41 @@ const getStockDetail = async (req, res) => {
     }
 };
 
-// @desc    Seed database (demo)
+// @desc    Seed database with live data from TOP_TICKERS
 const seedStocks = async (req, res) => {
     try {
+        console.log('Seeding stocks from TOP_TICKERS...');
+        // Fetch live data for all top tickers to seed the DB
+        const liveData = await fetchYahooQuotesBulk(TOP_TICKERS);
+        
+        if (!liveData || liveData.length === 0) {
+            throw new Error('Failed to fetch live data for seeding');
+        }
+
         await Stock.deleteMany({});
+        
+        const stocksToInsert = liveData.map(s => ({
+            symbol: s.symbol,
+            name: s.name,
+            type: s.type,
+            exchange: s.exchange.includes('NSI') || s.exchange.includes('NSE') ? 'NSE' : 'BSE',
+            currentPrice: s.currentPrice,
+            previousClose: s.previousClose,
+            volume: s.volume,
+            marketCap: s.marketCap,
+            peRatio: s.peRatio,
+            week52High: s.week52High,
+            week52Low: s.week52Low
+        }));
 
-        const stocks = [
-            { symbol: 'RELIANCE', name: 'Reliance Industries Ltd', type: 'stock', exchange: 'NSE', sector: 'Energy', currentPrice: 2945.50, previousClose: 2920.00, openPrice: 2925.00, highPrice: 2960.00, lowPrice: 2910.00, volume: 8542100, marketCap: 1994000, peRatio: 28.4, week52High: 3217.90, week52Low: 2220.30 },
-            { symbol: 'TCS', name: 'Tata Consultancy Services', type: 'stock', exchange: 'NSE', sector: 'Technology', currentPrice: 3812.00, previousClose: 3780.00, openPrice: 3790.00, highPrice: 3845.00, lowPrice: 3775.00, volume: 3241500, marketCap: 1390000, peRatio: 31.2, week52High: 4255.75, week52Low: 3311.00 },
-            { symbol: 'HDFCBANK', name: 'HDFC Bank Ltd', type: 'stock', exchange: 'NSE', sector: 'Banking', currentPrice: 1682.35, previousClose: 1665.00, openPrice: 1668.00, highPrice: 1695.00, lowPrice: 1660.00, volume: 9856200, marketCap: 1270000, peRatio: 20.1, week52High: 1880.00, week52Low: 1363.55 },
-            // ... Truncated for brevity; add full list from original stocks.js as needed
-            // In production, load from JSON file
-        ];
-
-        await Stock.insertMany(stocks);
-        res.json({ message: `${stocks.length} stocks seeded successfully` });
+        await Stock.insertMany(stocksToInsert);
+        
+        res.json({ 
+            message: `${stocksToInsert.length} stocks seeded successfully from live market data`,
+            count: stocksToInsert.length 
+        });
     } catch (error) {
-        console.error(error);
+        console.error('Seed failed:', error.message);
         res.status(500).json({ message: 'Seed failed', error: error.message });
     }
 };
@@ -79,4 +98,3 @@ module.exports = {
     getStockDetail,
     seedStocks
 };
-

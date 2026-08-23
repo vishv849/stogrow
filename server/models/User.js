@@ -54,6 +54,10 @@ const UserSchema = new mongoose.Schema({
     totalReturns: {
         type: Number,
         default: 0
+    },
+    freeCreditsClaimedAt: {
+        type: Date,
+        default: null
     }
 }, { timestamps: true });
 

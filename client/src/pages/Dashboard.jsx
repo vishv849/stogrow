@@ -63,7 +63,7 @@ const Dashboard = () => {
 
     if (loading && funds.length === 0) return (
         <div className="flex flex-col items-center justify-center min-h-[60vh]">
-            <div className="w-12 h-12 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+            <div className="w-12 h-12 border-4 border-primary/30 border-t-primary rounded-full animate-spin mb-4"></div>
             <p className="text-gray-500 animate-pulse font-medium">Loading live fund data...</p>
         </div>
     );
@@ -77,20 +77,20 @@ const Dashboard = () => {
                         <motion.h1
                             initial={{ opacity: 0, x: -20 }}
                             animate={{ opacity: 1, x: 0 }}
-                            className="text-4xl md:text-5xl font-black text-white tracking-tight"
+                            className="text-4xl md:text-5xl font-black text-gray-900 tracking-tight"
                         >
-                            Multi-Allocation <span className="text-emerald-400">Funds</span>
+                            Multi-Allocation <span className="text-primary">Funds</span>
                         </motion.h1>
-                        <span className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full">
-                            <Zap size={12} className="text-emerald-400 fill-emerald-400" />
-                            <span className="text-[10px] font-black text-emerald-400 uppercase tracking-widest">Live</span>
+                        <span className="flex items-center gap-1.5 px-2.5 py-1 bg-primary/10 border border-primary/20 rounded-full">
+                            <Zap size={12} className="text-primary fill-primary" />
+                            <span className="text-[10px] font-black text-primary uppercase tracking-widest">Live</span>
                         </span>
                     </div>
                     <motion.p
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ delay: 0.2 }}
-                        className="text-gray-400 font-medium"
+                        className="text-gray-500 font-medium"
                     >
                         Real-time NAV tracking and deep-dive performance analysis.
                     </motion.p>
@@ -106,12 +106,12 @@ const Dashboard = () => {
                                 initial={{ opacity: 0, y: 10 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: 0.3 + i * 0.1 }}
-                                className="glass rounded-xl px-4 py-2 min-w-[140px] border-white/5"
+                                className="glass rounded-xl px-4 py-2 min-w-[140px] bg-white border border-gray-200 shadow-sm"
                             >
                                 <p className="text-[10px] text-gray-500 font-bold uppercase mb-0.5">{idx.label}</p>
                                 <div className="flex items-center justify-between gap-2">
-                                    <span className="text-sm font-black text-white">₹{idx.currentPrice?.toLocaleString('en-IN')}</span>
-                                    <span className={`text-[10px] font-bold ${isUp ? 'text-emerald-400' : 'text-red-400'}`}>
+                                    <span className="text-sm font-black text-gray-900">₹{idx.currentPrice?.toLocaleString('en-IN')}</span>
+                                    <span className={`text-[10px] font-bold ${isUp ? 'text-primary' : 'text-red-500'}`}>
                                         {isUp ? '+' : ''}{idx.changePercent?.toFixed(1)}%
                                     </span>
                                 </div>
@@ -127,61 +127,61 @@ const Dashboard = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.1 }}
-                    className="bg-gradient-to-br from-emerald-500/15 to-emerald-500/5 backdrop-blur-xl rounded-2xl p-6 border border-emerald-500/20 group hover:border-emerald-500/40 transition-all cursor-default"
+                    className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm group hover:border-primary/50 transition-all cursor-default"
                 >
                     <div className="flex items-center gap-3 mb-3">
-                        <div className="p-2.5 bg-emerald-500/20 rounded-xl group-hover:scale-110 transition-transform">
-                            <PieChart size={20} className="text-emerald-400" />
+                        <div className="p-2.5 bg-primary/10 rounded-xl group-hover:scale-110 transition-transform">
+                            <PieChart size={20} className="text-primary" />
                         </div>
-                        <p className="text-xs text-gray-400 uppercase font-bold tracking-widest">Total Funds</p>
+                        <p className="text-xs text-gray-500 uppercase font-bold tracking-widest">Total Funds</p>
                     </div>
-                    <p className="text-4xl font-black text-white">{totalFunds}</p>
+                    <p className="text-4xl font-black text-gray-900">{totalFunds}</p>
                 </motion.div>
 
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.2 }}
-                    className="bg-gradient-to-br from-blue-500/15 to-blue-500/5 backdrop-blur-xl rounded-2xl p-6 border border-blue-500/20 group hover:border-blue-500/40 transition-all cursor-default"
+                    className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm group hover:border-blue-500/50 transition-all cursor-default"
                 >
                     <div className="flex items-center gap-3 mb-3">
-                        <div className="p-2.5 bg-blue-500/20 rounded-xl group-hover:scale-110 transition-transform">
-                            <DollarSign size={20} className="text-blue-400" />
+                        <div className="p-2.5 bg-blue-50 rounded-xl group-hover:scale-110 transition-transform border border-blue-100">
+                            <DollarSign size={20} className="text-blue-500" />
                         </div>
-                        <p className="text-xs text-gray-400 uppercase font-bold tracking-widest">Total AUM</p>
+                        <p className="text-xs text-gray-500 uppercase font-bold tracking-widest">Total AUM</p>
                     </div>
-                    <p className="text-4xl font-black text-white">₹{(totalAUM / 1000).toFixed(1)}K <span className="text-xl text-gray-500">Cr</span></p>
+                    <p className="text-4xl font-black text-gray-900">₹{(totalAUM / 1000).toFixed(1)}K <span className="text-xl text-gray-500">Cr</span></p>
                 </motion.div>
 
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.3 }}
-                    className="bg-gradient-to-br from-violet-500/15 to-violet-500/5 backdrop-blur-xl rounded-2xl p-6 border border-violet-500/20 group hover:border-violet-500/40 transition-all cursor-default"
+                    className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm group hover:border-violet-500/50 transition-all cursor-default"
                 >
                     <div className="flex items-center gap-3 mb-3">
-                        <div className="p-2.5 bg-violet-500/20 rounded-xl group-hover:scale-110 transition-transform">
-                            <Activity size={20} className="text-violet-400" />
+                        <div className="p-2.5 bg-violet-50 rounded-xl group-hover:scale-110 transition-transform border border-violet-100">
+                            <Activity size={20} className="text-violet-500" />
                         </div>
-                        <p className="text-xs text-gray-400 uppercase font-bold tracking-widest">Avg Sharpe</p>
+                        <p className="text-xs text-gray-500 uppercase font-bold tracking-widest">Avg Sharpe</p>
                     </div>
-                    <p className="text-4xl font-black text-white">{avgSharpeRatio}</p>
+                    <p className="text-4xl font-black text-gray-900">{avgSharpeRatio}</p>
                 </motion.div>
 
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 }}
-                    className="bg-gradient-to-br from-yellow-500/15 to-yellow-500/5 backdrop-blur-xl rounded-2xl p-6 border border-yellow-500/20 group hover:border-yellow-500/40 transition-all cursor-default"
+                    className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm group hover:border-yellow-500/50 transition-all cursor-default"
                 >
                     <div className="flex items-center gap-3 mb-3">
-                        <div className="p-2.5 bg-yellow-500/20 rounded-xl group-hover:scale-110 transition-transform">
-                            <Award size={20} className="text-yellow-400" />
+                        <div className="p-2.5 bg-yellow-50 rounded-xl group-hover:scale-110 transition-transform border border-yellow-100">
+                            <Award size={20} className="text-yellow-500" />
                         </div>
-                        <p className="text-xs text-gray-400 uppercase font-bold tracking-widest">Top Pick</p>
+                        <p className="text-xs text-gray-500 uppercase font-bold tracking-widest">Top Pick</p>
                     </div>
-                    <p className="text-xl font-black text-white truncate mb-1">{bestPerformer?.name.split(' ')[0]}</p>
-                    <div className="flex items-center gap-1.5 text-emerald-400 font-bold text-xs">
+                    <p className="text-xl font-black text-gray-900 truncate mb-1">{bestPerformer?.name.split(' ')[0]}</p>
+                    <div className="flex items-center gap-1.5 text-primary font-bold text-xs">
                         <TrendingUp size={12} />
                         {(Math.random() * 5 + 15).toFixed(1)}% 1Y
                     </div>
@@ -203,8 +203,8 @@ const Dashboard = () => {
             </div>
 
             <div className="mt-16 text-center">
-                <p className="text-xs text-gray-600 uppercase tracking-widest font-black flex items-center justify-center gap-3">
-                    <span className="w-8 h-px bg-gray-800" /> Powered by Stogrow Live Engine <span className="w-8 h-px bg-gray-800" />
+                <p className="text-xs text-gray-400 uppercase tracking-widest font-bold flex items-center justify-center gap-3">
+                    <span className="w-8 h-px bg-gray-200" /> Powered by Stogrow Live Engine <span className="w-8 h-px bg-gray-200" />
                 </p>
             </div>
         </div>

@@ -35,7 +35,7 @@ const TransactionSchema = new mongoose.Schema({
     },
     paymentMethod: {
         type: String,
-        enum: ['razorpay', 'wallet', 'bank_transfer'],
+        enum: ['razorpay', 'wallet', 'bank_transfer', 'paypal'],
         default: 'razorpay'
     },
     description: {

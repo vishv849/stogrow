@@ -4,6 +4,9 @@ const Order = require('../models/Order');
 const Stock = require('../models/Stock');
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
+const { fetchYahooQuote } = require('../utils/yahooApi');
+
+const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
 
 // Middleware to protect routes
 const protect = async (req, res, next) => {
@@ -11,8 +14,12 @@ const protect = async (req, res, next) => {
     if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
         try {
             token = req.headers.authorization.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            req.user = await User.findById(decoded.id).select('-password');
+            const decoded = jwt.verify(token, JWT_SECRET);
+            // JWT is signed with { userId, email } in auth.js — use decoded.userId
+            req.user = await User.findById(decoded.userId).select('-password');
+            if (!req.user) {
+                return res.status(401).json({ message: 'User not found' });
+            }
             next();
         } catch (error) {
             res.status(401).json({ message: 'Not authorized' });
@@ -29,20 +36,39 @@ router.post('/place', protect, async (req, res) => {
     try {
         const { stockSymbol, transactionType, orderType, productType, quantity, price, triggerPrice } = req.body;
 
-        const stock = await Stock.findOne({ symbol: stockSymbol.toUpperCase() });
-        if (!stock) return res.status(404).json({ message: 'Stock not found' });
+        let stock = await Stock.findOne({ symbol: stockSymbol.toUpperCase() });
+        
+        // Auto-discovery: If stock not in DB, fetch from Yahoo and seed it
+        if (!stock) {
+            console.log(`Stock ${stockSymbol} not found in DB. Attempting auto-discovery...`);
+            const yahooSymbol = stockSymbol.includes('.') ? stockSymbol : `${stockSymbol.toUpperCase()}.NS`;
+            const liveData = await fetchYahooQuote(yahooSymbol);
+            
+            if (liveData) {
+                stock = new Stock({
+                    symbol: liveData.symbol,
+                    name: liveData.name,
+                    type: liveData.type,
+                    exchange: liveData.exchange.includes('NSI') || liveData.exchange.includes('NSE') ? 'NSE' : 'BSE',
+                    currentPrice: liveData.currentPrice,
+                    previousClose: liveData.previousClose
+                });
+                await stock.save();
+                console.log(`Auto-discovered and seeded: ${stock.symbol}`);
+            } else {
+                return res.status(404).json({ message: 'Stock not found on market' });
+            }
+        }
 
-        // Simulate live execution price (slight slippage for market orders)
+        // Simulate live execution price
         let executedPrice = stock.currentPrice;
         if (orderType === 'limit') {
             executedPrice = price;
-            // For limit buys: only execute if limit price >= market; sells: limit <= market (simplified)
         }
 
-        const brokerage = parseFloat((executedPrice * quantity * 0.0003).toFixed(2)); // 0.03% brokerage
+        const brokerage = parseFloat((executedPrice * quantity * 0.0003).toFixed(2));
         const totalAmount = parseFloat((executedPrice * quantity + brokerage).toFixed(2));
 
-        // For buy orders, deduct from wallet
         if (transactionType === 'buy') {
             const user = await User.findById(req.user._id);
             if (!user.wallet || user.wallet.balance < totalAmount) {
@@ -50,12 +76,9 @@ router.post('/place', protect, async (req, res) => {
             }
             user.wallet.balance = parseFloat((user.wallet.balance - totalAmount).toFixed(2));
             await user.save();
-
-            // Update localStorage user via returning updated user in response
             req.updatedBalance = user.wallet.balance;
         }
 
-        // For sell orders, simply credit wallet
         if (transactionType === 'sell') {
             const creditAmount = parseFloat((executedPrice * quantity - brokerage).toFixed(2));
             const user = await User.findById(req.user._id);
@@ -94,9 +117,7 @@ router.post('/place', protect, async (req, res) => {
     }
 });
 
-// @desc    Get order history for logged in user
-// @route   GET /api/orders/history
-// @access  Private
+// @desc    Get order history
 router.get('/history', protect, async (req, res) => {
     try {
         const { status } = req.query;
@@ -115,8 +136,6 @@ router.get('/history', protect, async (req, res) => {
 });
 
 // @desc    Cancel a pending order
-// @route   PUT /api/orders/:id/cancel
-// @access  Private
 router.put('/:id/cancel', protect, async (req, res) => {
     try {
         const order = await Order.findOne({ _id: req.params.id, user: req.user._id });
@@ -126,7 +145,6 @@ router.put('/:id/cancel', protect, async (req, res) => {
         order.status = 'cancelled';
         await order.save();
 
-        // Refund if it was a buy order
         if (order.transactionType === 'buy') {
             const user = await User.findById(req.user._id);
             user.wallet.balance = parseFloat((user.wallet.balance + order.totalAmount).toFixed(2));
@@ -139,12 +157,9 @@ router.put('/:id/cancel', protect, async (req, res) => {
     }
 });
 
-// @desc    Get stock holdings (aggregated buy - sell orders)
-// @route   GET /api/orders/holdings
-// @access  Private
+// @desc    Get stock holdings
 router.get('/holdings', protect, async (req, res) => {
     try {
-        // Aggregate executed buy/sell orders by stock
         const buys = await Order.aggregate([
             { $match: { user: req.user._id, transactionType: 'buy', status: 'executed' } },
             { $group: { _id: '$stock', totalQty: { $sum: '$quantity' }, totalAmount: { $sum: '$totalAmount' } } }
@@ -167,8 +182,22 @@ router.get('/holdings', protect, async (req, res) => {
             const stock = await Stock.findById(buy._id).select('symbol name currentPrice previousClose type exchange sector');
             if (!stock) continue;
 
+            // Fetch LIVE price from Yahoo Finance instead of stale DB price
+            let livePrice = stock.currentPrice;
+            try {
+                const yahooSymbol = stock.symbol.includes('.') ? stock.symbol : `${stock.symbol}.NS`;
+                const liveData = await fetchYahooQuote(yahooSymbol);
+                if (liveData && liveData.currentPrice) {
+                    livePrice = liveData.currentPrice;
+                    // Update DB for next time
+                    stock.currentPrice = livePrice;
+                    await stock.save();
+                }
+            } catch (e) {
+                // Fallback to DB price silently
+            }
+
             const avgBuyPrice = parseFloat((buy.totalAmount / buy.totalQty).toFixed(2));
-            const livePrice = stock.currentPrice;
             const pnl = parseFloat(((livePrice - avgBuyPrice) * netQty).toFixed(2));
             const pnlPercent = parseFloat((((livePrice - avgBuyPrice) / avgBuyPrice) * 100).toFixed(2));
 

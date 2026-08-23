@@ -24,23 +24,13 @@ const SellModal = ({ isOpen, onClose, investment, onSuccess }) => {
                 return;
             }
 
-            const response = await axios.post(
-                'http://localhost:5000/api/investments/sell',
-                {
-                    investmentId: investment._id,
-                    units: parseFloat(units)
-                },
-                {
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                }
-            );
+            const response = await api.post('/investments/sell', {
+                investmentId: investment._id,
+                units: parseFloat(units)
+            });
 
             // Update user in localStorage
-            const userResponse = await axios.get('http://localhost:5000/api/auth/me', {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
+            const userResponse = await api.get('/auth/me');
             localStorage.setItem('user', JSON.stringify(userResponse.data));
 
             onSuccess(response.data);
@@ -58,39 +48,39 @@ const SellModal = ({ isOpen, onClose, investment, onSuccess }) => {
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-            <div className="bg-surface border border-white/10 rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+            <div className="bg-white border border-gray-200 rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
                 {/* Header */}
                 <div className="flex justify-between items-start mb-6">
                     <div>
-                        <h2 className="text-2xl font-bold text-white mb-1">Sell Units</h2>
-                        <p className="text-gray-400 text-sm">{investment.fund?.name}</p>
+                        <h2 className="text-2xl font-bold text-gray-900 mb-1">Sell Units</h2>
+                        <p className="text-gray-500 text-sm font-medium">{investment.fund?.name}</p>
                     </div>
                     <button
                         onClick={onClose}
-                        className="text-gray-400 hover:text-white transition-colors"
+                        className="text-gray-400 hover:text-gray-600 transition-colors"
                     >
                         <X size={24} />
                     </button>
                 </div>
 
                 {/* Investment Info */}
-                <div className="bg-white/5 rounded-xl p-4 mb-6 border border-white/5 space-y-2">
+                <div className="bg-gray-50 rounded-xl p-4 mb-6 border border-gray-100 space-y-2">
                     <div className="flex justify-between items-center">
-                        <span className="text-gray-400 text-sm">Your Units</span>
-                        <span className="text-white font-semibold">{maxUnits.toFixed(4)}</span>
+                        <span className="text-gray-500 text-sm font-semibold">Your Units</span>
+                        <span className="text-gray-900 font-bold">{maxUnits.toFixed(4)}</span>
                     </div>
                     <div className="flex justify-between items-center">
-                        <span className="text-gray-400 text-sm">Current NAV</span>
-                        <span className="text-white font-semibold">₹{currentNAV.toFixed(2)}</span>
+                        <span className="text-gray-500 text-sm font-semibold">Current NAV</span>
+                        <span className="text-gray-900 font-bold">₹{currentNAV.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between items-center">
-                        <span className="text-gray-400 text-sm">Current Value</span>
-                        <span className="text-white font-semibold">₹{investment.currentValue?.toLocaleString()}</span>
+                        <span className="text-gray-500 text-sm font-semibold">Current Value</span>
+                        <span className="text-gray-900 font-bold">₹{investment.currentValue?.toLocaleString()}</span>
                     </div>
-                    <div className="flex justify-between items-center pt-2 border-t border-white/10">
-                        <span className="text-gray-400 text-sm">Your Returns</span>
-                        <span className={`font-semibold ${investment.returns >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                    <div className="flex justify-between items-center pt-2 border-t border-gray-200">
+                        <span className="text-gray-500 text-sm font-semibold">Your Returns</span>
+                        <span className={`font-bold ${investment.returns >= 0 ? 'text-primary' : 'text-red-500'}`}>
                             ₹{investment.returns?.toLocaleString()} ({investment.returnsPercentage?.toFixed(2)}%)
                         </span>
                     </div>
@@ -99,10 +89,10 @@ const SellModal = ({ isOpen, onClose, investment, onSuccess }) => {
                 {/* Units Input */}
                 <div className="mb-6">
                     <div className="flex justify-between items-center mb-2">
-                        <label className="block text-sm text-gray-400">Units to Sell</label>
+                        <label className="block text-sm font-bold text-gray-600">Units to Sell</label>
                         <button
                             onClick={handleSellAll}
-                            className="text-xs text-primary hover:text-cyan-400 transition-colors"
+                            className="text-xs text-primary hover:text-[#00b386] transition-colors font-bold"
                         >
                             Sell All
                         </button>
@@ -112,13 +102,13 @@ const SellModal = ({ isOpen, onClose, investment, onSuccess }) => {
                         value={units}
                         onChange={(e) => setUnits(e.target.value)}
                         placeholder={`Max ${maxUnits.toFixed(4)} units`}
-                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary transition-colors"
+                        className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-gray-900 font-bold placeholder-gray-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
                         max={maxUnits}
                         step="0.0001"
                     />
                     {units && parseFloat(units) > 0 && parseFloat(units) <= maxUnits && (
-                        <div className="mt-3 p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
-                            <div className="flex items-center gap-2 text-green-400 text-sm">
+                        <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+                            <div className="flex items-center gap-2 text-green-600 text-sm font-bold">
                                 <TrendingDown size={16} />
                                 <span>You will receive <strong>₹{sellAmount}</strong> in your wallet</span>
                             </div>
@@ -127,14 +117,14 @@ const SellModal = ({ isOpen, onClose, investment, onSuccess }) => {
                 </div>
 
                 {/* Warning */}
-                <div className="mb-4 p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-lg flex items-start gap-2 text-yellow-400 text-xs">
+                <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg flex items-start gap-2 text-yellow-600 text-xs font-medium">
                     <Info size={16} className="flex-shrink-0 mt-0.5" />
                     <span>Selling will realize your gains/losses. The amount will be credited to your wallet immediately.</span>
                 </div>
 
                 {/* Error Message */}
                 {error && (
-                    <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg flex items-center gap-2 text-red-400 text-sm">
+                    <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2 text-red-500 text-sm font-semibold">
                         <AlertCircle size={16} />
                         <span>{error}</span>
                     </div>
@@ -144,14 +134,14 @@ const SellModal = ({ isOpen, onClose, investment, onSuccess }) => {
                 <div className="flex gap-3">
                     <button
                         onClick={onClose}
-                        className="flex-1 px-4 py-3 bg-white/5 hover:bg-white/10 rounded-xl text-white transition-colors border border-white/10"
+                        className="flex-1 px-4 py-3 bg-gray-50 hover:bg-gray-100 rounded-xl text-gray-700 font-bold transition-colors border border-gray-200"
                     >
                         Cancel
                     </button>
                     <button
                         onClick={handleSell}
                         disabled={!units || parseFloat(units) <= 0 || parseFloat(units) > maxUnits || loading}
-                        className="flex-1 px-4 py-3 bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-500/90 hover:to-orange-500/90 rounded-xl text-white font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex-1 px-4 py-3 bg-red-500 hover:bg-red-600 rounded-xl text-white font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-red-500/20"
                     >
                         {loading ? 'Processing...' : 'Sell Units'}
                     </button>

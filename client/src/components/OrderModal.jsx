@@ -80,38 +80,38 @@ const OrderModal = ({ stock, defaultSide = 'buy', onClose, onSuccess }) => {
     };
 
     return (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end md:items-center justify-center p-0 md:p-6">
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-end md:items-center justify-center p-0 md:p-6">
             <motion.div
                 initial={{ opacity: 0, y: 80 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 80 }}
-                className="bg-[#111827] w-full md:max-w-lg rounded-t-3xl md:rounded-3xl border border-white/10 overflow-hidden"
+                className="bg-white w-full md:max-w-lg rounded-t-3xl md:rounded-3xl border border-gray-200 overflow-hidden shadow-2xl"
             >
                 {/* Header */}
-                <div className={`px-6 pt-5 pb-4 ${side === 'buy' ? 'bg-emerald-500/10 border-b border-emerald-500/20' : 'bg-red-500/10 border-b border-red-500/20'}`}>
-                    <div className="flex items-center justify-between mb-3">
+                <div className={`px-6 pt-5 pb-4 ${side === 'buy' ? 'bg-primary/5 border-b border-primary/10' : 'bg-red-50 border-b border-red-100'}`}>
+                    <div className="flex items-center justify-between mb-4">
                         <div>
-                            <h2 className="text-xl font-black text-white">{stock?.symbol}</h2>
-                            <p className="text-sm text-gray-400 truncate max-w-xs">{stock?.name}</p>
+                            <h2 className="text-xl font-black text-gray-900">{stock?.symbol}</h2>
+                            <p className="text-sm text-gray-500 truncate max-w-xs">{stock?.name}</p>
                         </div>
-                        <button onClick={onClose} className="p-2 bg-white/5 hover:bg-white/10 rounded-full transition-colors">
-                            <X size={18} />
+                        <button onClick={onClose} className="p-2 bg-white hover:bg-gray-50 border border-gray-200 rounded-full transition-colors">
+                            <X size={18} className="text-gray-500" />
                         </button>
                     </div>
 
                     {/* Buy/Sell toggle */}
-                    <div className="flex gap-1 bg-black/20 p-1 rounded-xl">
+                    <div className="flex gap-1 bg-white border border-gray-200 p-1 rounded-xl shadow-sm">
                         <button
                             type="button"
                             onClick={() => setSide('buy')}
-                            className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${side === 'buy' ? 'bg-emerald-500 text-white shadow-lg' : 'text-gray-400 hover:text-white'}`}
+                            className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${side === 'buy' ? 'bg-primary text-white shadow-md' : 'text-gray-500 hover:text-gray-900 bg-transparent'}`}
                         >
                             BUY
                         </button>
                         <button
                             type="button"
                             onClick={() => setSide('sell')}
-                            className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${side === 'sell' ? 'bg-red-500 text-white shadow-lg' : 'text-gray-400 hover:text-white'}`}
+                            className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${side === 'sell' ? 'bg-red-500 text-white shadow-md' : 'text-gray-500 hover:text-gray-900 bg-transparent'}`}
                         >
                             SELL
                         </button>
@@ -121,13 +121,13 @@ const OrderModal = ({ stock, defaultSide = 'buy', onClose, onSuccess }) => {
                 <form onSubmit={handleSubmit} className="px-6 py-5 space-y-4">
                     {/* LTP */}
                     <div className="flex justify-between items-center text-sm">
-                        <span className="text-gray-400">LTP</span>
-                        <span className="font-bold text-white">₹{stock?.currentPrice?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                        <span className="text-gray-500 font-semibold">LTP</span>
+                        <span className="font-bold text-gray-900">₹{stock?.currentPrice?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                     </div>
 
                     {/* Product Type */}
                     <div>
-                        <label className="text-xs text-gray-400 uppercase tracking-wider mb-1.5 block">Product</label>
+                        <label className="text-xs text-gray-500 font-bold uppercase tracking-wider mb-1.5 block">Product</label>
                         <div className="flex gap-2">
                             {PRODUCT_TYPES.map(p => (
                                 <button
@@ -135,7 +135,7 @@ const OrderModal = ({ stock, defaultSide = 'buy', onClose, onSuccess }) => {
                                     type="button"
                                     title={p.desc}
                                     onClick={() => setProductType(p.value)}
-                                    className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all border ${productType === p.value ? (side === 'buy' ? 'border-emerald-500 bg-emerald-500/20 text-emerald-400' : 'border-red-500 bg-red-500/20 text-red-400') : 'border-white/10 bg-white/5 text-gray-400 hover:bg-white/8'}`}
+                                    className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all border ${productType === p.value ? (side === 'buy' ? 'border-primary bg-primary/10 text-primary' : 'border-red-500 bg-red-50 text-red-500') : 'border-gray-200 bg-gray-50 text-gray-500 hover:bg-gray-100'}`}
                                 >
                                     {p.label}
                                 </button>
@@ -145,7 +145,7 @@ const OrderModal = ({ stock, defaultSide = 'buy', onClose, onSuccess }) => {
 
                     {/* Order Type */}
                     <div>
-                        <label className="text-xs text-gray-400 uppercase tracking-wider mb-1.5 block">Order Type</label>
+                        <label className="text-xs text-gray-500 font-bold uppercase tracking-wider mb-1.5 block">Order Type</label>
                         <div className="flex gap-2 flex-wrap">
                             {ORDER_TYPES.map(t => (
                                 <button
@@ -153,7 +153,7 @@ const OrderModal = ({ stock, defaultSide = 'buy', onClose, onSuccess }) => {
                                     type="button"
                                     title={t.desc}
                                     onClick={() => setOrderType(t.value)}
-                                    className={`px-4 py-2 rounded-lg text-xs font-bold transition-all border ${orderType === t.value ? (side === 'buy' ? 'border-emerald-500 bg-emerald-500/20 text-emerald-400' : 'border-red-500 bg-red-500/20 text-red-400') : 'border-white/10 bg-white/5 text-gray-400 hover:bg-white/8'}`}
+                                    className={`px-4 py-2 rounded-lg text-xs font-bold transition-all border ${orderType === t.value ? (side === 'buy' ? 'border-primary bg-primary/10 text-primary' : 'border-red-500 bg-red-50 text-red-500') : 'border-gray-200 bg-gray-50 text-gray-500 hover:bg-gray-100'}`}
                                 >
                                     {t.label}
                                 </button>
@@ -163,7 +163,7 @@ const OrderModal = ({ stock, defaultSide = 'buy', onClose, onSuccess }) => {
 
                     {/* Quantity */}
                     <div>
-                        <label className="text-xs text-gray-400 uppercase tracking-wider mb-1.5 block">
+                        <label className="text-xs text-gray-500 font-bold uppercase tracking-wider mb-1.5 block">
                             Quantity {stock?.lotSize ? `(Lot Size: ${stock.lotSize})` : ''}
                         </label>
                         <input
@@ -172,7 +172,7 @@ const OrderModal = ({ stock, defaultSide = 'buy', onClose, onSuccess }) => {
                             step={stock?.lotSize || 1}
                             value={quantity}
                             onChange={e => setQuantity(e.target.value)}
-                            className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-emerald-500/50 transition-colors"
+                            className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-gray-900 font-bold placeholder-gray-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
                             placeholder="Qty"
                         />
                     </div>
@@ -180,13 +180,13 @@ const OrderModal = ({ stock, defaultSide = 'buy', onClose, onSuccess }) => {
                     {/* Price (for limit/sl) */}
                     {(orderType === 'limit' || orderType === 'sl') && (
                         <div>
-                            <label className="text-xs text-gray-400 uppercase tracking-wider mb-1.5 block">Limit Price</label>
+                            <label className="text-xs text-gray-500 font-bold uppercase tracking-wider mb-1.5 block">Limit Price</label>
                             <input
                                 type="number"
                                 step="0.05"
                                 value={price}
                                 onChange={e => setPrice(e.target.value)}
-                                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-emerald-500/50 transition-colors"
+                                className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-gray-900 font-bold placeholder-gray-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
                                 placeholder={`₹ ${stock?.currentPrice?.toFixed(2)}`}
                             />
                         </div>
@@ -195,49 +195,49 @@ const OrderModal = ({ stock, defaultSide = 'buy', onClose, onSuccess }) => {
                     {/* Trigger Price (for sl/sl-m) */}
                     {(orderType === 'sl' || orderType === 'sl-m') && (
                         <div>
-                            <label className="text-xs text-gray-400 uppercase tracking-wider mb-1.5 block">Trigger Price</label>
+                            <label className="text-xs text-gray-500 font-bold uppercase tracking-wider mb-1.5 block">Trigger Price</label>
                             <input
                                 type="number"
                                 step="0.05"
                                 value={triggerPrice}
                                 onChange={e => setTriggerPrice(e.target.value)}
-                                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-emerald-500/50 transition-colors"
+                                className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-gray-900 font-bold placeholder-gray-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
                                 placeholder="₹ Trigger price"
                             />
                         </div>
                     )}
 
                     {/* Summary */}
-                    <div className="bg-white/5 rounded-xl p-4 space-y-2 text-sm">
-                        <div className="flex justify-between text-gray-400">
-                            <span>Estimated Value</span>
-                            <span className="text-white font-semibold">₹{estimatedTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                    <div className="bg-gray-50 border border-gray-100 rounded-xl p-4 space-y-2 text-sm">
+                        <div className="flex justify-between text-gray-500">
+                            <span className="font-semibold">Estimated Value</span>
+                            <span className="text-gray-900 font-bold">₹{estimatedTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                         </div>
-                        <div className="flex justify-between text-gray-400">
-                            <span>Brokerage (0.03%)</span>
-                            <span className="text-white">₹{brokerage.toFixed(2)}</span>
+                        <div className="flex justify-between text-gray-500">
+                            <span className="font-semibold">Brokerage (0.03%)</span>
+                            <span className="text-gray-900 font-bold">₹{brokerage.toFixed(2)}</span>
                         </div>
-                        <div className="border-t border-white/10 pt-2 flex justify-between font-bold">
-                            <span>{side === 'buy' ? 'Total Required' : 'You Receive'}</span>
-                            <span className={side === 'buy' ? 'text-emerald-400' : 'text-red-400'}>₹{totalWithBrokerage.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                        <div className="border-t border-gray-200 pt-2 flex justify-between font-bold">
+                            <span className="text-gray-700">{side === 'buy' ? 'Total Required' : 'You Receive'}</span>
+                            <span className={side === 'buy' ? 'text-primary' : 'text-red-500'}>₹{totalWithBrokerage.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                         </div>
-                        <div className="flex justify-between text-xs text-gray-500">
-                            <span className="flex items-center gap-1"><Wallet size={11} /> Wallet Balance</span>
+                        <div className="flex justify-between text-xs text-gray-500 font-semibold pt-1">
+                            <span className="flex items-center gap-1"><Wallet size={12} className="text-gray-400" /> Wallet Balance</span>
                             <span>₹{walletBalance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                         </div>
                     </div>
 
-                    {error && <p className="text-red-400 text-sm bg-red-500/10 rounded-lg px-3 py-2">{error}</p>}
+                    {error && <p className="text-red-500 text-sm bg-red-50 border border-red-100 font-semibold rounded-lg px-3 py-2">{error}</p>}
 
                     {success ? (
-                        <div className="text-center py-4 text-emerald-400 font-bold text-lg flex items-center justify-center gap-2">
+                        <div className="text-center py-4 text-primary font-bold text-lg flex items-center justify-center gap-2">
                             <ShoppingCart size={22} /> Order {orderType === 'market' ? 'Executed' : 'Placed'} Successfully!
                         </div>
                     ) : (
                         <button
                             type="submit"
                             disabled={loading}
-                            className={`w-full py-4 rounded-xl font-bold text-white text-base transition-all ${loading ? 'opacity-60 cursor-not-allowed' : ''} ${side === 'buy' ? 'bg-emerald-500 hover:bg-emerald-400 shadow-lg shadow-emerald-500/30' : 'bg-red-500 hover:bg-red-400 shadow-lg shadow-red-500/30'}`}
+                            className={`w-full py-4 rounded-xl font-bold text-white text-base transition-all ${loading ? 'opacity-60 cursor-not-allowed' : ''} ${side === 'buy' ? 'bg-primary hover:bg-[#00b386] shadow-md shadow-primary/20' : 'bg-red-500 hover:bg-red-600 shadow-md shadow-red-500/20'}`}
                         >
                             {loading ? 'Placing Order...' : `${side === 'buy' ? 'BUY' : 'SELL'} ${stock?.symbol}`}
                         </button>

@@ -22,23 +22,13 @@ const InvestmentModal = ({ isOpen, onClose, fund, onSuccess }) => {
                 return;
             }
 
-            const response = await axios.post(
-                'http://localhost:5000/api/investments/buy',
-                {
-                    fundId: fund._id,
-                    amount: parseFloat(amount)
-                },
-                {
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                }
-            );
+            const response = await api.post('/investments/buy', {
+                fundId: fund._id,
+                amount: parseFloat(amount)
+            });
 
             // Update user in localStorage
-            const userResponse = await axios.get('http://localhost:5000/api/auth/me', {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
+            const userResponse = await api.get('/auth/me');
             localStorage.setItem('user', JSON.stringify(userResponse.data));
 
             onSuccess(response.data);
@@ -52,31 +42,31 @@ const InvestmentModal = ({ isOpen, onClose, fund, onSuccess }) => {
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-            <div className="bg-surface border border-white/10 rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+            <div className="bg-white border border-gray-200 rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
                 {/* Header */}
                 <div className="flex justify-between items-start mb-6">
                     <div>
-                        <h2 className="text-2xl font-bold text-white mb-1">Invest Now</h2>
-                        <p className="text-gray-400 text-sm">{fund?.name}</p>
+                        <h2 className="text-2xl font-bold text-gray-900 mb-1">Invest Now</h2>
+                        <p className="text-gray-500 text-sm font-medium">{fund?.name}</p>
                     </div>
                     <button
                         onClick={onClose}
-                        className="text-gray-400 hover:text-white transition-colors"
+                        className="text-gray-400 hover:text-gray-600 transition-colors"
                     >
                         <X size={24} />
                     </button>
                 </div>
 
                 {/* Fund Info */}
-                <div className="bg-white/5 rounded-xl p-4 mb-6 border border-white/5">
+                <div className="bg-gray-50 rounded-xl p-4 mb-6 border border-gray-100">
                     <div className="flex justify-between items-center mb-2">
-                        <span className="text-gray-400 text-sm">Current NAV</span>
-                        <span className="text-white font-semibold">₹{fund?.nav?.toFixed(2)}</span>
+                        <span className="text-gray-500 text-sm font-semibold">Current NAV</span>
+                        <span className="text-gray-900 font-bold">₹{fund?.nav?.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between items-center">
-                        <span className="text-gray-400 text-sm">1Y Returns</span>
-                        <span className={`font-semibold ${fund?.returns?.oneYear >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                        <span className="text-gray-500 text-sm font-semibold">1Y Returns</span>
+                        <span className={`font-bold ${fund?.returns?.oneYear >= 0 ? 'text-primary' : 'text-red-500'}`}>
                             {fund?.returns?.oneYear?.toFixed(2)}%
                         </span>
                     </div>
@@ -84,21 +74,21 @@ const InvestmentModal = ({ isOpen, onClose, fund, onSuccess }) => {
 
                 {/* Amount Input */}
                 <div className="mb-6">
-                    <label className="block text-sm text-gray-400 mb-2">Investment Amount</label>
+                    <label className="block text-sm font-bold text-gray-600 mb-2">Investment Amount</label>
                     <div className="relative">
-                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">₹</span>
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">₹</span>
                         <input
                             type="number"
                             value={amount}
                             onChange={(e) => setAmount(e.target.value)}
                             placeholder="Enter amount (min ₹100)"
-                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 pl-8 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary transition-colors"
+                            className="w-full bg-white border border-gray-200 rounded-xl px-4 pl-8 py-3 text-gray-900 font-bold placeholder-gray-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
                             min="100"
                         />
                     </div>
                     {amount && parseFloat(amount) >= 100 && (
                         <div className="mt-3 p-3 bg-primary/10 border border-primary/20 rounded-lg">
-                            <div className="flex items-center gap-2 text-primary text-sm">
+                            <div className="flex items-center gap-2 text-primary text-sm font-bold">
                                 <TrendingUp size={16} />
                                 <span>You will get <strong>{units}</strong> units</span>
                             </div>
@@ -108,7 +98,7 @@ const InvestmentModal = ({ isOpen, onClose, fund, onSuccess }) => {
 
                 {/* Error Message */}
                 {error && (
-                    <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg flex items-center gap-2 text-red-400 text-sm">
+                    <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2 text-red-500 text-sm font-semibold">
                         <AlertCircle size={16} />
                         <span>{error}</span>
                     </div>
@@ -118,21 +108,21 @@ const InvestmentModal = ({ isOpen, onClose, fund, onSuccess }) => {
                 <div className="flex gap-3">
                     <button
                         onClick={onClose}
-                        className="flex-1 px-4 py-3 bg-white/5 hover:bg-white/10 rounded-xl text-white transition-colors border border-white/10"
+                        className="flex-1 px-4 py-3 bg-gray-50 hover:bg-gray-100 rounded-xl text-gray-700 font-bold transition-colors border border-gray-200"
                     >
                         Cancel
                     </button>
                     <button
                         onClick={handleInvest}
                         disabled={!amount || parseFloat(amount) < 100 || loading}
-                        className="flex-1 px-4 py-3 bg-gradient-to-r from-primary to-cyan-400 hover:from-primary/90 hover:to-cyan-400/90 rounded-xl text-white font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex-1 px-4 py-3 bg-primary hover:bg-[#00b386] rounded-xl text-white font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-primary/20"
                     >
                         {loading ? 'Processing...' : 'Invest Now'}
                     </button>
                 </div>
 
                 {/* Info */}
-                <p className="text-xs text-gray-500 text-center mt-4">
+                <p className="text-xs text-gray-500 font-medium text-center mt-4">
                     Amount will be deducted from your wallet balance
                 </p>
             </div>

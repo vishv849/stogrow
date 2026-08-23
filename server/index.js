@@ -11,12 +11,6 @@ const PORT = process.env.PORT || 5000;
 // Connect to Database
 connectDB();
 
-// Middleware — allow requests from the deployed frontend or localhost in dev
-const allowedOrigins = [
-    process.env.FRONTEND_URL || 'http://localhost:5173',
-    'http://localhost:5173',
-    'http://localhost:3000',
-];
 app.use(corsMiddleware);
 app.use(express.json());
 
@@ -32,6 +26,7 @@ app.use('/api/investments', require('./routes/investments'));
 app.use('/api/payments', require('./routes/payments'));
 app.use('/api/stocks', require('./routes/stocks'));
 app.use('/api/orders', require('./routes/orders'));
+app.use('/api/ai', require('./routes/ai'));
 
 
 app.listen(PORT, () => {
